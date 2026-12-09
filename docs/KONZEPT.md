@@ -108,6 +108,18 @@ Das ist nachvollziehbar, läuft ohne KI-Dienst und kostet nichts.
   genau wie Sport-Großereignisse.
 - **YouTube:** Zu den Trash-TV-Themen werden auch passende YouTube-Videos gefunden (Rückblicke, Best-of, Reaktionen).
 
+**Deine aktuellen Formate (Stand Dezember 2026, recherchiert):**
+
+| Format | Wo | Rhythmus |
+|---|---|---|
+| Das große Promi-Büßen (Staffel 5) | Joyn, Free-TV auf SAT.1 | Neue Folgen montags auf Joyn, dienstags 22:10 auf SAT.1 |
+| Temptation Island VIP (Staffel 7) | RTL+ | Neue Folgen montags |
+| Prominent verwandt (Ableger von „Prominent getrennt“) | RTL+ | Termine noch zu prüfen |
+| Forsthaus Rampensau Germany (neue Staffel) | Joyn+ vorab; ab 1.1.2027 kostenlos bei Joyn und auf sixx | wöchentlich |
+
+Die Quellen widersprechen sich teilweise bei den genauen Terminen. Die fertige App holt sie automatisch über TMDB und das TV-Programm.
+Für „Forsthaus Rampensau“ vorab braucht es **Joyn+** (das kostenpflichtige Joyn-Abo).
+
 ## 3b. Zusatzfunktionen
 
 **Spoiler-Schutz:** Standbilder und Beschreibungen von Folgen, die du noch nicht gesehen hast, erscheinen unscharf.

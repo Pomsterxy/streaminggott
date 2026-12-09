@@ -176,6 +176,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const DAY=864e5;
 const today=new Date();today.setHours(0,0,0,0);
 const dd=n=>new Date(today.getTime()+n*DAY);
+const ad=(y,m,d)=>Math.round((new Date(y,m-1,d)-today)/DAY);
+const nextDow=w=>{const n=(w-today.getDay()+7)%7;return n};
 const dayDiff=dt=>Math.round((dt-today)/DAY);
 const fD=dt=>dt.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'});
 const fL=dt=>dt.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
@@ -212,7 +214,7 @@ const S={
  netflix:{n:'Netflix',c:'#e50914'},
  wow:{n:'WOW',c:'#bf5af2'}
 };
-const CH={rtl2:'RTLZWEI',sat1:'SAT.1',ard:'Das Erste',zdf:'ZDF',p7:'ProSieben',vox:'VOX',arte:'arte',k1:'kabel eins',rtl:'RTL'};
+const CH={sixx:'sixx',rtl2:'RTLZWEI',sat1:'SAT.1',ard:'Das Erste',zdf:'ZDF',p7:'ProSieben',vox:'VOX',arte:'arte',k1:'kabel eins',rtl:'RTL'};
 const EPN=['Ankunft','Der zweite Blick','Nachtschicht','Spuren im Schnee','Das Angebot','Gegenwind','Funkloch','Alte Rechnungen','Wendepunkt','Ebbe','Die Liste','Finale','Stille Post','Unter Wasser'];
 const season=(n,count,first,step,seen)=>({n,eps:Array.from({length:count},(_,i)=>({n:i+1,t:EPN[(i+n*5)%EPN.length],date:dd(first+i*step),seen:i<seen}))});
 const T=[
@@ -233,7 +235,11 @@ const T=[
  {id:'licht',t:'Lichtjahre',k:'Film',g:'Sci-Fi',mood:['anspruchsvoll','spannend'],min:109,svc:['disney'],y:2026,pal:['#3a2d8f','#08061c'],m:'rings',desc:'Eine Mission zum Saturnmond Enceladus, erzählt aus Sicht der Bodenstation in Darmstadt.'},
  {id:'salz',t:'Salz und Eisen',k:'Film',g:'Drama',mood:['anspruchsvoll'],min:132,svc:['prime','ard'],y:2022,pal:['#8a6a4a','#1a120b'],m:'bars',desc:'Ein Familienepos über drei Generationen in einer Salzsiederei an der Saale.'},
  {id:'koch',t:'Drei Gänge, ein Ziel',k:'Show',g:'Show',mood:['lustig','entspannt'],min:120,svc:['rtl'],y:2026,pal:['#e0583a','#2a0c06'],m:'sun',desc:'Vier Hobbyköchinnen und -köche, ein Menü, eine Stadt pro Woche.'},
- {id:'villa',t:'Villa der Versuchung',k:'Show',g:'Reality',mood:['trashig','lustig'],min:45,svc:['rtl'],y:2026,pal:['#ff4f9a','#2a0516'],m:'sun',list:'watching',desc:'Zwölf Singles, eine Villa auf Mallorca und jede Woche taucht ein neuer Ex auf. Neue Folgen jeden Tag.',seasons:[season(1,20,-500,1,20),season(2,20,-140,1,20),season(3,20,-13,1,11)]},
+ {id:'villa',t:'Villa der Versuchung',k:'Show',g:'Reality',mood:['trashig','lustig'],min:45,svc:['rtl'],y:2026,pal:['#ff4f9a','#2a0516'],m:'sun',desc:'Zwölf Singles, eine Villa auf Mallorca und jede Woche taucht ein neuer Ex auf. Neue Folgen jeden Tag.',seasons:[season(1,20,-500,1,20),season(2,20,-140,1,20),season(3,20,-13,1,11)]},
+ {id:'buessen',t:'Das große Promi-Büßen',k:'Show',g:'Reality',mood:['trashig','lustig'],min:90,svc:['joyn'],y:2026,pal:['#d4202c','#1a0204'],m:'grid',list:'watching',real:1,desc:'Prominente müssen im Büßer-Camp für ihre Skandale Buße tun, moderiert von Olivia Jones. Staffel 5: neue Folgen montags auf Joyn, im Free-TV dienstags um 22:10 auf SAT.1.',seasons:[season(5,10,ad(2026,10,26),7,6)]},
+ {id:'tempt',t:'Temptation Island VIP',k:'Show',g:'Reality',mood:['trashig','spannend'],min:60,svc:['rtl'],y:2026,pal:['#14b8a6','#03201c'],m:'waves',list:'watching',real:1,desc:'Promi-Paare stellen ihre Beziehung auf die Probe: getrennt voneinander und umgeben von Singles. Moderation: Janin Ullmann. Staffel 7: neue Folgen montags auf RTL+.',seasons:[season(7,10,ad(2026,10,12),7,8)]},
+ {id:'forst',t:'Forsthaus Rampensau Germany',k:'Show',g:'Reality',mood:['trashig','lustig'],min:45,svc:['joyn'],y:2026,pal:['#4f7a2a','#0c1505'],m:'mount',list:'watching',real:1,desc:'Reality-Wettkampf in einem abgelegenen Forsthaus. Die neue Staffel läuft vorab bei Joyn+, ab 1. Januar 2027 kostenlos bei Joyn und auf sixx.',seasons:[season(4,8,ad(2026,11,27),7,1)]},
+ {id:'verwandt',t:'Prominent verwandt',k:'Show',g:'Reality',mood:['trashig'],min:60,svc:['rtl'],y:2026,pal:['#8b5cf6','#13072a'],m:'rings',list:'watch',real:1,desc:'Ableger von „Prominent getrennt“: Prominente treten zusammen mit ihren Eltern oder Kindern an und kämpfen um ein Preisgeld.'},
  {id:'weg',t:'Weg nach Wanaka',k:'Show',g:'Reality',mood:['trashig','entspannt'],min:45,svc:['rtl'],y:2026,pal:['#ff8a3d','#2a1005'],m:'mount',list:'watch',desc:'Eine Familie aus dem Ruhrpott wandert nach Neuseeland aus, mit Camper, drei Hunden und null Englisch.',seasons:[season(1,10,-60,7,0)]},
  {id:'insel',t:'Insel der Exen',k:'Show',g:'Reality',mood:['trashig'],min:50,svc:['joyn'],y:2026,pal:['#00c2c7','#02181a'],m:'waves',desc:'Ehemalige Paare treffen auf einer Insel in Thailand aufeinander. Wer findet wieder zusammen?',seasons:[season(1,12,-30,2,0)]},
  {id:'promi',t:'Promi-Container',k:'Show',g:'Reality',mood:['trashig','lustig'],min:90,svc:['joyn'],y:2026,pal:['#ffcc00','#2a2000'],m:'grid',desc:'Zwölf mehr oder weniger Prominente, ein Container, 24 Stunden Kameras. Jeden Abend live.'},
@@ -241,8 +247,8 @@ const T=[
  {id:'brand',t:'Der Fall Brandner',k:'Film',g:'Krimi',mood:['spannend'],min:90,svc:['ard'],y:2026,pal:['#2d3b55','#06080d'],m:'waves',desc:'Ein Fernsehkrimi: Ein Bürgermeister verschwindet am Abend vor der Wahl.'}
 ];
 const byId=Object.fromEntries(T.map(t=>[t.id,t]));
-const TP={vdn:['Weltraum','Wissenschaft'],hafen:['Küste & Meer'],kantine:['Arbeitswelt'],weber:['Geschichte','Familie'],stern:['Weltraum','Wissenschaft'],wolf:['Berge'],funk:['Technik'],atlas:['Natur','Reisen','Familie'],polar:['Natur','Wissenschaft'],tage:['Geschichte','Technik','Arbeitswelt'],wild:['Natur'],flucht:['Reisen'],elf:['True Crime'],moor:['Geschichte','Natur'],licht:['Weltraum','Wissenschaft'],salz:['Geschichte','Familie'],koch:['Kochen'],villa:['Dating-Shows'],weg:['Auswanderer','Doku-Soaps'],insel:['Dating-Shows'],promi:['Promi-Shows'],wohn:['Doku-Soaps'],brand:['True Crime']};
-const SIM={vdn:['licht','elf','stern'],hafen:['brand','elf','moor'],kantine:['flucht','wild'],weber:['salz','moor','tage'],stern:['licht','tage','vdn'],funk:['moor','elf','polar'],atlas:['flucht','salz'],polar:['licht','moor','funk'],tage:['salz','stern'],villa:['insel','promi','wohn'],weg:['wohn','flucht','insel']};
+const TP={vdn:['Weltraum','Wissenschaft'],hafen:['Küste & Meer'],kantine:['Arbeitswelt'],weber:['Geschichte','Familie'],stern:['Weltraum','Wissenschaft'],wolf:['Berge'],funk:['Technik'],atlas:['Natur','Reisen','Familie'],polar:['Natur','Wissenschaft'],tage:['Geschichte','Technik','Arbeitswelt'],wild:['Natur'],flucht:['Reisen'],elf:['True Crime'],moor:['Geschichte','Natur'],licht:['Weltraum','Wissenschaft'],salz:['Geschichte','Familie'],koch:['Kochen'],villa:['Dating-Shows'],weg:['Auswanderer','Doku-Soaps'],insel:['Dating-Shows'],promi:['Promi-Shows'],buessen:['Promi-Shows','Reality-Wettkämpfe'],tempt:['Dating-Shows','Promi-Shows'],forst:['Reality-Wettkämpfe'],verwandt:['Promi-Shows','Familie'],wohn:['Doku-Soaps'],brand:['True Crime']};
+const SIM={vdn:['licht','elf','stern'],hafen:['brand','elf','moor'],kantine:['flucht','wild'],weber:['salz','moor','tage'],stern:['licht','tage','vdn'],funk:['moor','elf','polar'],atlas:['flucht','salz'],polar:['licht','moor','funk'],tage:['salz','stern'],villa:['insel','promi','wohn'],buessen:['promi','forst','wohn'],tempt:['insel','villa','verwandt'],forst:['wohn','buessen','promi'],verwandt:['tempt','villa','promi'],weg:['wohn','flucht','insel']};
 T.forEach(t=>{t.tp=TP[t.id]||[];t.sim=SIM[t.id]||[]});
 const TV=[
  {time:'20:15',ch:'ard',id:'brand',info:'Fernsehfilm · 90 Min',after:'ard'},
@@ -265,15 +271,17 @@ const YT=[
 const LATER=[
  {date:dd(38),id:'wolf',label:'Staffel 3 · alle Folgen',svc:'prime'},
  {date:dd(3),label:'Sport-Großereignis: Handball-WM, Halbfinale',tv:'ZDF · 20:30',sport:1},
+ {date:dd(nextDow(2)||7),label:'Das große Promi-Büßen · neue Folge im Free-TV',tv:'SAT.1 · 22:10'},
+ {date:dd(ad(2027,1,1)),label:'Forsthaus Rampensau Germany · kostenlos',tv:'Joyn und sixx'},
  {date:dd(30),id:'promi',label:'Neue Staffel, live',tv:'SAT.1 · 22:15'},
  {date:dd(52),id:'licht',label:'Im Free-TV',tv:'ProSieben · 20:15'}
 ];
-const USAGE={apple:3.4,rtl:7.8,joyn:2.6,disney:0,prime:0};
+const USAGE={apple:3.4,rtl:7.8,joyn:9.5,disney:0,prime:0};
 const LAST={disney:'vor 5 Wochen',prime:'vor 6 Wochen'};
 
 /* ---------- Zustand (nur dieses Gerät) ---------- */
-const KEY='sg-entwurf-v3';
-let st={lists:{},seen:{},abo:{},price:{},int:{g:['Reality','Krimi','Doku'],m:['trashig','spannend'],tp:['Dating-Shows','Promi-Shows','Doku-Soaps','Weltraum'],no:['Kochshows']},spoiler:true,qs:false};
+const KEY='sg-entwurf-v4';
+let st={lists:{},seen:{},abo:{},price:{},int:{g:['Reality','Krimi','Doku'],m:['trashig','spannend'],tp:['Dating-Shows','Promi-Shows','Reality-Wettkämpfe','Doku-Soaps'],no:['Kochshows']},spoiler:true,qs:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 T.forEach(t=>{if(st.lists[t.id]!==undefined)t.list=st.lists[t.id];(t.seasons||[]).forEach(s=>s.eps.forEach(e=>{const k=t.id+'-'+s.n+'-'+e.n;if(st.seen[k]!==undefined)e.seen=st.seen[k]}))});
@@ -315,7 +323,7 @@ const upcoming=t=>(t.seasons||[]).flatMap(s=>s.eps.map(e=>({s,e}))).filter(x=>da
 let F={zeit:0,mood:'',genre:''};
 const MOODS=['trashig','lustig','spannend','entspannt','anspruchsvoll','gruselig'];
 const GENRES=['Reality','Krimi','Thriller','Sci-Fi','Drama','Comedy','Doku','Mystery'];
-const TOPICS=['Dating-Shows','Promi-Shows','Doku-Soaps','Auswanderer','Weltraum','Wissenschaft','Geschichte','Natur','Technik','Küste & Meer','Berge','Reisen','Familie','True Crime','Arbeitswelt','Kochen'];
+const TOPICS=['Dating-Shows','Promi-Shows','Reality-Wettkämpfe','Doku-Soaps','Auswanderer','Weltraum','Wissenschaft','Geschichte','Natur','Technik','Küste & Meer','Berge','Reisen','Familie','True Crime','Arbeitswelt','Kochen'];
 const NOGOS=['Horror & Grusel','Kochshows','Überlänge (über 2 Std)','Albernes'];
 const isNo=x=>st.int.no.some(n=>n==='Horror & Grusel'?x.mood.includes('gruselig'):n==='Kochshows'?(x.tp||[]).includes('Kochen'):n==='Überlänge (über 2 Std)'?x.min>120:n==='Albernes'?x.g==='Comedy':false);
 function interest(x){let s=0;const hit=[];if(st.int.g.includes(x.g)){s+=1.5;hit.push(x.g)}x.mood.filter(m=>st.int.m.includes(m)).slice(0,1).forEach(m=>{s+=1;hit.push(m)});(x.tp||[]).filter(p=>st.int.tp.includes(p)).forEach(p=>{s+=1.5;hit.push(p)});return{s,hit}}
@@ -354,7 +362,7 @@ const interestsBox=()=>`${chipGroup('g',GENRES,'Genres')}${chipGroup('m',MOODS,'
 function pcard(t,note){return `<button class="pc" data-open="${t.id}">${pt(t)}<div class="ct">${esc(t.t)}</div>${svcTag(bestSvc(t))}${note?`<div class="cs" style="font-size:12px">${esc(note)}</div>`:''}</button>`}
 function filters(){return `<div class="seg" role="group" aria-label="Verfügbare Zeit">${[[0,'Zeit egal'],[30,'30 Min'],[60,'1 Std'],[120,'2 Std+']].map(([v,l])=>`<button data-zeit="${v}" aria-pressed="${F.zeit===v}">${l}</button>`).join('')}</div><div class="chips" style="margin-top:10px" role="group" aria-label="Stimmung und Genre">${MOODS.map(m=>`<button class="chip" data-mood="${m}" aria-pressed="${F.mood===m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}<span style="width:1px;background:var(--s3);flex:none;margin:6px 2px"></span>${GENRES.map(g=>`<button class="chip" data-genre="${g}" aria-pressed="${F.genre===g}">${g}</button>`).join('')}</div>`}
 function vHeute(){
- const nf=T.filter(t=>t.list==='watching'&&newEps(t).length&&fits(t.min,t.g,t.mood));
+ const nf=T.filter(t=>t.list==='watching'&&newEps(t).length&&fits(t.min,t.g,t.mood)).sort((a,b)=>interest(b).s-interest(a).s);
  const tv=TV.filter(v=>{const t=byId[v.id];return !isNo(t)&&fits(t.min,t.g,t.mood)});
  const r=recs(),tips=r.slice(shift%Math.max(1,r.length)).concat(r.slice(0,shift%Math.max(1,r.length))).slice(0,4);
  const cards=nf.map(t=>{const n=newEps(t),x=n[0];return `<button class="wide" data-open="${t.id}" style="text-align:left"><div class="art">${still(t,t.id+'k')}<span class="badge">${n.length} neu</span></div><div class="ct">${esc(t.t)}</div><div class="cs">S${x.s.n} · F${x.e.n} · ${t.min} Min · ${rel(x.e.date)}</div>${svcTag(t.svc[0])}</button>`}).join('');
@@ -365,7 +373,7 @@ function vHeute(){
  `<section class="sec"><div class="sh"><h2>Heute im TV</h2><small>ab 20:15</small></div><div>${tv.map(v=>{const t=byId[v.id];return `<button class="tv" data-open="${t.id}"><span class="tm">${v.time}</span><span><span class="ch">${CH[v.ch]}</span><div class="ct" style="margin:0">${esc(t.t)}</div><div class="cs">${esc(v.info)} · ${t.g}</div>${t.list==='watch'?'<span class="tag w">Aus deiner Watchlist</span>':t.list==='watching'?'<span class="tag">Schaust du gerade</span>':interest(t).s>=2.5?`<span class="tag">Passt zu: ${esc(interest(t).hit.slice(0,2).join(', '))}</span>`:''}</span>${pt(t)}</button>`}).join('')||'<p class="note">Keine Sendung passt zu deinen Filtern.</p>'}</div></section>`+
  `<section class="sec"><div class="sh"><h2>Tipps für dich</h2><small>${F.mood||F.genre||F.zeit?'gefiltert':'für heute Abend'}</small></div>${tips.map(tipCard).join('')||'<p class="note">Keine Tipps für diese Filter. Lockere einen Filter oder passe deine Interessen an.</p>'}<div class="row2"><button class="sm" data-a="more">Neu vorschlagen</button><button class="sm" data-a="fd">${I.spark}Mehr für dich</button></div></section>`+
  `<section class="sec"><div class="sh"><h2>Abo-Check</h2><small>Dezember</small></div><div class="card"><h3>Disney+ seit 5 Wochen ungenutzt</h3><p>Auf deiner Watchlist warten aber „Funkstille“ (neu) und „Atlas der Stille“. Lohnt sich, wenn du diesen Monat reinschaust. Sonst: pausieren spart ${eur(disney)}.</p><h3 style="margin-top:14px">Prime Video: Pause bis Januar?</h3><p>„Graue Wölfe“ Staffel 3 startet am ${fD(dd(38))}. Bis dahin nutzt du Prime nicht. Pausieren spart ca. ${eur(prime)}.</p></div></section>`+
- `<p class="foot-n">Entwurf mit Beispieldaten. Titel, Termine und Preise sind erfunden.</p>`}
+ `<p class="foot-n">Entwurf mit Beispieldaten. Deine vier Reality-Formate sind echt (Dienste und Starttermine recherchiert, Folgentermine vereinfacht), alle anderen Titel, Sendungen und Preise sind erfunden.</p>`}
 function vListen(){
  const seg=[['watching','Schaue ich'],['watch','Watchlist'],['neu','Neu'],['bald','Demnächst']];
  let body='';
