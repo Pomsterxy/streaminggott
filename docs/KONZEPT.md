@@ -14,6 +14,7 @@ Serien gibt und was im Fernsehen läuft, und die dir dazu passende Tipps nach de
 |---|---|
 | Plattform | Web-App (PWA), auf dem iPhone über „Zum Home-Bildschirm“ installierbar |
 | Nutzer | Nur du, ein Profil, Zugang per Passwort geschützt |
+| **Schwerpunkt** | **Trash-TV und Reality**: Dating-Shows, Promi-Shows, Doku-Soaps, Auswanderer – im Stream (v. a. RTL+ und Joyn) und im linearen TV (RTL, RTLZWEI, VOX, SAT.1, ProSieben …) |
 | Tipps | Werden von der App selbst berechnet, ohne KI-Dienst. Grundlage sind dein **Interessen-Profil** und **deine Listen** (ähnliche Titel) |
 | Region | Deutschland, deutsche Sprache |
 | Deine Dienste | Prime Video, Disney+, Apple TV+, RTL+, Joyn – plus kostenlos: YouTube, ARD/ZDF-Mediathek, arte, 3sat |
@@ -57,10 +58,11 @@ Die Wochenansicht von „Demnächst“: welche Folge an welchem Tag auf welchem 
 
 ### 3.4 Für dich
 - **Dein Interessen-Profil** oben, jederzeit änderbar:
-  - Lieblingsgenres (Krimi, Sci-Fi, Drama, …)
-  - Stimmungen, die du magst
-  - Themen (z. B. Skandinavien, Weltraum, Geschichte, Natur, Technik, True Crime)
-  - No-Gos (z. B. Lacher vom Band, Horror, Reality-TV), die nie vorgeschlagen werden
+  - Lieblingsgenres (Reality, Krimi, Doku, Sci-Fi, …)
+  - Stimmungen, die du magst (z. B. trashig, lustig, spannend)
+  - Themen, mit eigenen Trash-TV-Bereichen: Dating-Shows, Promi-Shows, Doku-Soaps, Auswanderer –
+    dazu weitere wie Weltraum, Geschichte, Natur, True Crime
+  - No-Gos (z. B. Kochshows, Horror, Überlänge), die nie vorgeschlagen werden
 - **„Weil du … schaust“**: Pro Serie oder Film aus deinen Listen eine Reihe ähnlicher Titel.
 - **Neu zu deinen Themen**: Neue Titel bei deinen Diensten, die zu Profil und Themen passen.
 - **YouTube zu deinen Themen**: Passende Videos, gesucht nach deinen Themen und sortiert nach Länge.
@@ -95,6 +97,16 @@ vergibt die App Punkte:
 
 Die besten Treffer erscheinen mit der Begründung, die am meisten Punkte gebracht hat.
 Das ist nachvollziehbar, läuft ohne KI-Dienst und kostet nichts.
+
+## 3a+. Trash-TV im Fokus
+
+- **Tägliche Formate:** Viele Reality-Shows erscheinen täglich oder mehrmals pro Woche. „Neue Folgen“ fasst sie zusammen
+  („3 neue Folgen warten“), damit die Startseite nicht überläuft.
+- **Live-Shows im TV:** Live-Formate am Abend (z. B. 22:15 auf SAT.1) erscheinen unter „Heute im TV“ und im Kalender.
+  Ist eine Sendung vorbei, zeigt „Verpasst?“, wo sie danach abrufbar ist (oft vorab oder danach bei RTL+ oder Joyn).
+- **Staffelstarts als Ereignis:** Neue Staffeln großer Reality-Formate stehen in „Demnächst“ und im Kalender-Abo,
+  genau wie Sport-Großereignisse.
+- **YouTube:** Zu den Trash-TV-Themen werden auch passende YouTube-Videos gefunden (Rückblicke, Best-of, Reaktionen).
 
 ## 3b. Zusatzfunktionen
 
@@ -173,9 +185,12 @@ Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
    Notfalls zeigt die App nur die Hauptsender zur Primetime.
 2. **Genauigkeit „neue Folge verfügbar“:** TMDB kennt das Ausstrahlungsdatum. Bei manchen Diensten
    erscheinen Folgen in Deutschland später oder zu anderen Uhrzeiten, deshalb kann es kleine Abweichungen geben.
-3. **Qualität der Tipps:** Ohne KI sind die Tipps regelbasiert. Sie sind gut nachvollziehbar, aber weniger „verständnisvoll“
+3. **Reality-Formate in den Datenquellen:** Deutsche Reality-Shows sind bei TMDB oft weniger vollständig gepflegt
+   (fehlende Episodentitel oder Bilder). Das TV-Programm ist für Trash-TV daher besonders wichtig.
+   Fehlende Bilder ersetzt die App durch das Senderlogo bzw. das Poster.
+4. **Qualität der Tipps:** Ohne KI sind die Tipps regelbasiert. Sie sind gut nachvollziehbar, aber weniger „verständnisvoll“
    als eine Beratung. Je gepflegter Profil und Listen sind, desto besser werden sie.
-4. **API-Schlüssel:** Für TMDB und YouTube brauchst du je einen kostenlosen Schlüssel. Eine Anleitung folgt, wenn es so weit ist.
+5. **API-Schlüssel:** Für TMDB und YouTube brauchst du je einen kostenlosen Schlüssel. Eine Anleitung folgt, wenn es so weit ist.
 
 ## 9. Fahrplan
 
