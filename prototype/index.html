@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Streaminggott Entwurf</title>
-<meta name="claude:search" content="Klickbarer Entwurf einer dunklen iPhone-Web-App für den Fernsehabend: neue Folgen eigener Serien, Highlights im linearen TV, Tipps von einem KI-Berater, Listen, Kalender und Suche. Große Poster, horizontale Karussells und eine Tab-Leiste im Stil der Apple TV App. Serien-Tracker, Watchlist und TV-Planer mit Beispieldaten.">
+<meta name="claude:search" content="Klickbarer Entwurf einer dunklen iPhone-Web-App für den Fernsehabend: neue Folgen eigener Serien, Highlights im linearen TV und Tipps nach eigenen Interessen, Listen, Kalender und Suche. Interessen-Profil mit Genres, Themen und No-Gos, ähnliche Titel und YouTube-Videos zu Themen. Große Poster und Karussells im Stil der Apple TV App; Serien-Tracker und Watchlist mit Beispieldaten.">
 <style>
 /* VOICE everyday, abends auf dem Sofa: ruhig, dunkel, große Bilder
    IDEA ein Programmheft für den eigenen Abend, gebaut wie eine Apple-TV-App
@@ -124,15 +124,6 @@ h2{font-size:22px;letter-spacing:-.01em;margin:0;font-weight:700}
 .ep .art.sp:after{content:"Spoiler · tippen";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.25)}
 .ep .t{font-size:15px;font-weight:600}
 .ep .t.sp{filter:blur(5px)}
-.chat{display:flex;flex-direction:column;gap:10px;padding:0 14px}
-.msg{max-width:86%;padding:10px 14px;border-radius:18px;font-size:15px;background:var(--s2)}
-.msg.me{align-self:flex-end;background:var(--acc)}
-.msg .tip{margin:10px 0 0;background:var(--s1);grid-template-columns:48px minmax(0,1fr);padding:10px;gap:10px}
-.msg .tip .pt{width:48px}
-.in{display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--line);background:var(--bg)}
-.in input{flex:1;height:44px;border-radius:22px;border:1px solid var(--s3);background:var(--s1);padding:0 16px;font-size:16px}
-.in button{width:44px;height:44px;border-radius:50%;background:var(--acc);display:grid;place-items:center}
-.in svg{width:20px;height:20px}
 .srch{margin:0 18px;display:flex;align-items:center;gap:8px;height:44px;border-radius:12px;background:var(--s2);padding:0 12px}
 .srch input{flex:1;background:none;border:0;font-size:16px;outline:none;height:100%}
 .srch svg{width:18px;height:18px;color:var(--mut)}
@@ -159,6 +150,13 @@ textarea{width:100%;min-height:96px;border-radius:12px;border:1px solid var(--s3
 .mbox h2{margin-top:14px;font-size:24px}
 .toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:#000;font-size:14px;font-weight:600;padding:10px 16px;border-radius:20px;z-index:9;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+.pc{width:124px;text-align:left}
+.pc .pt{width:124px;border-radius:10px}
+.pc .ct{font-size:14px;margin-top:6px}
+.pg{margin-top:12px}
+.pg .chips{flex-wrap:wrap;overflow:visible}
+.chip.no[aria-pressed=true]{background:#ff453a;color:#fff}
+.li.yl{grid-template-columns:128px minmax(0,1fr)}
 .foot-n{color:var(--mut);font-size:13px;padding:22px 18px 6px;text-align:center}
 </style>
 </head>
@@ -238,6 +236,9 @@ const T=[
  {id:'brand',t:'Der Fall Brandner',k:'Film',g:'Krimi',mood:['spannend'],min:90,svc:['ard'],y:2026,pal:['#2d3b55','#06080d'],m:'waves',desc:'Ein Fernsehkrimi: Ein Bürgermeister verschwindet am Abend vor der Wahl.'}
 ];
 const byId=Object.fromEntries(T.map(t=>[t.id,t]));
+const TP={vdn:['Weltraum','Wissenschaft'],hafen:['Küste & Meer'],kantine:['Arbeitswelt'],weber:['Geschichte','Familie'],stern:['Weltraum','Wissenschaft'],wolf:['Berge'],funk:['Technik'],atlas:['Natur','Reisen','Familie'],polar:['Natur','Wissenschaft'],tage:['Geschichte','Technik','Arbeitswelt'],wild:['Natur'],flucht:['Reisen'],elf:['True Crime'],moor:['Geschichte','Natur'],licht:['Weltraum','Wissenschaft'],salz:['Geschichte','Familie'],koch:['Kochen'],brand:['True Crime']};
+const SIM={vdn:['licht','elf','stern'],hafen:['brand','elf','moor'],kantine:['flucht','wild'],weber:['salz','moor','tage'],stern:['licht','tage','vdn'],funk:['moor','elf','polar'],atlas:['flucht','salz'],polar:['licht','moor','funk'],tage:['salz','stern']};
+T.forEach(t=>{t.tp=TP[t.id]||[];t.sim=SIM[t.id]||[]});
 const TV=[
  {time:'20:15',ch:'ard',id:'brand',info:'Fernsehfilm · 90 Min',after:'ard'},
  {time:'20:15',ch:'zdf',id:'hafen',info:'Folge 3 · 45 Min',after:'zdf'},
@@ -247,9 +248,11 @@ const TV=[
  {time:'21:45',ch:'arte',id:'stern',info:'Folge 4 · 43 Min',after:'arte'}
 ];
 const YT=[
- {id:'yt1',t:'Warum Leuchttürme verstummen',chan:'Küstenkunde',min:38,g:'Doku',mood:['entspannt','anspruchsvoll'],pal:['#2f6f8f','#071820'],m:'waves'},
- {id:'yt2',t:'Die verrückteste Baustelle Europas',chan:'Bauzeit',min:27,g:'Doku',mood:['spannend'],pal:['#c28a2c','#2a1a05'],m:'bars'},
- {id:'yt3',t:'Stand-up: Bürokratie für Anfänger',chan:'Lachkeller',min:18,g:'Comedy',mood:['lustig'],pal:['#d6405c','#2a0710'],m:'sun'}
+ {id:'yt1',t:'Warum Leuchttürme verstummen',chan:'Küstenkunde',min:38,g:'Doku',mood:['entspannt','anspruchsvoll'],tp:['Küste & Meer','Technik'],pal:['#2f6f8f','#071820'],m:'waves'},
+ {id:'yt2',t:'Die verrückteste Baustelle Europas',chan:'Bauzeit',min:27,g:'Doku',mood:['spannend'],tp:['Technik','Arbeitswelt'],pal:['#c28a2c','#2a1a05'],m:'bars'},
+ {id:'yt4',t:'Saturn in 4K: Was Cassini gesehen hat',chan:'Orbit',min:22,g:'Doku',mood:['entspannt'],tp:['Weltraum','Wissenschaft'],pal:['#c9a86a','#1a1206'],m:'rings'},
+ {id:'yt5',t:'Die Salzstraße: 900 Jahre Handel',chan:'Zeitreise',min:31,g:'Doku',mood:['entspannt','anspruchsvoll'],tp:['Geschichte'],pal:['#9a7b54','#1c140a'],m:'mount'},
+ {id:'yt3',t:'Stand-up: Bürokratie für Anfänger',chan:'Lachkeller',min:18,g:'Comedy',mood:['lustig'],tp:['Arbeitswelt'],pal:['#d6405c','#2a0710'],m:'sun'}
 ];
 const LATER=[
  {date:dd(38),id:'wolf',label:'Staffel 3 · alle Folgen',svc:'prime'},
@@ -260,8 +263,8 @@ const USAGE={apple:3.4,rtl:3.1,joyn:2.6,disney:0,prime:0};
 const LAST={disney:'vor 5 Wochen',prime:'vor 6 Wochen'};
 
 /* ---------- Zustand (nur dieses Gerät) ---------- */
-const KEY='sg-entwurf-v1';
-let st={lists:{},seen:{},th:{},abo:{},price:{},profile:'Mag skandinavische und britische Krimis, gute Dokus. Keine Sitcoms mit Lachern vom Band. Unter der Woche nichts über 2 Stunden.',spoiler:true,qs:false};
+const KEY='sg-entwurf-v2';
+let st={lists:{},seen:{},abo:{},price:{},int:{g:['Krimi','Sci-Fi','Doku'],m:['spannend','anspruchsvoll'],tp:['Weltraum','Geschichte','Küste & Meer'],no:['Reality & Kochshows']},spoiler:true,qs:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 T.forEach(t=>{if(st.lists[t.id]!==undefined)t.list=st.lists[t.id];(t.seasons||[]).forEach(s=>s.eps.forEach(e=>{const k=t.id+'-'+s.n+'-'+e.n;if(st.seen[k]!==undefined)e.seen=st.seen[k]}))});
@@ -303,30 +306,43 @@ const upcoming=t=>(t.seasons||[]).flatMap(s=>s.eps.map(e=>({s,e}))).filter(x=>da
 let F={zeit:0,mood:'',genre:''};
 const MOODS=['lustig','spannend','entspannt','anspruchsvoll','gruselig'];
 const GENRES=['Krimi','Thriller','Sci-Fi','Drama','Comedy','Doku','Mystery'];
+const TOPICS=['Weltraum','Wissenschaft','Geschichte','Natur','Technik','Küste & Meer','Berge','Reisen','Familie','True Crime','Arbeitswelt','Kochen'];
+const NOGOS=['Horror & Grusel','Reality & Kochshows','Überlänge (über 2 Std)','Albernes'];
+const isNo=x=>st.int.no.some(n=>n==='Horror & Grusel'?x.mood.includes('gruselig'):n==='Reality & Kochshows'?x.k==='Show':n==='Überlänge (über 2 Std)'?x.min>120:n==='Albernes'?x.g==='Comedy':false);
+function interest(x){let s=0;const hit=[];if(st.int.g.includes(x.g)){s+=1.5;hit.push(x.g)}x.mood.filter(m=>st.int.m.includes(m)).slice(0,1).forEach(m=>{s+=1;hit.push(m)});(x.tp||[]).filter(p=>st.int.tp.includes(p)).forEach(p=>{s+=1.5;hit.push(p)});return{s,hit}}
+const simOf=id=>T.filter(t=>t.list&&t.sim.includes(id));
 const fits=(min,g,mood)=>(!F.zeit||F.zeit===120||min<=F.zeit+10)&&(!F.genre||g===F.genre)&&(!F.mood||mood.includes(F.mood));
 function recs(opt={}){
  const f=opt.f||F,out=[];
  const ok=(min,g,mood)=>(!f.zeit||f.zeit===120||min<=f.zeit+10)&&(!f.genre||g===f.genre)&&(!f.mood||mood.includes(f.mood));
- T.forEach(t=>{if(st.th[t.id]==='down')return;let base=st.th[t.id]==='up'?1:0;
+ const add=o=>{if(isNo(o.x))return;const i=interest(o.x);o.score+=i.s;o.hit=i.hit;const p=out.find(q=>q.x.id===o.x.id);if(p){if(p.score>=o.score)return;out.splice(out.indexOf(p),1)}out.push(o)};
+ T.forEach(t=>{
   if(t.list==='watching'){const n=newEps(t);if(!n.length)return;const x=n[0],k=t.svc[0];
-   out.push({key:t.id,x:t,min:t.min,g:t.g,mood:t.mood,where:k,score:5+base,sub:`S${x.s.n} · F${x.e.n} · ${t.min} Min`,why:n.length>1?`${n.length} neue Folgen warten, du bist bei S${x.s.n} F${x.e.n} stehen geblieben.`:`Neue Folge seit ${rel(x.e.date)}, genau da, wo du aufgehört hast.`})}
+   add({key:t.id,x:t,min:t.min,g:t.g,mood:t.mood,where:k,score:5,sub:`S${x.s.n} · F${x.e.n} · ${t.min} Min`,why:n.length>1?`${n.length} neue Folgen warten, du bist bei S${x.s.n} F${x.e.n} stehen geblieben.`:`Neue Folge seit ${rel(x.e.date)}, genau da, wo du aufgehört hast.`})}
   else if(t.list==='watch'){const k=t.svc.find(own);if(!k)return;
-   out.push({key:t.id,x:t,min:t.min,g:t.g,mood:t.mood,where:k,score:3.5+base+(t.neu?1:0),sub:`${t.k} · ${t.min} Min`,why:t.neu?`${t.neu}. Lag schon lange auf deiner Watchlist.`:`Liegt auf deiner Watchlist und ist ${S[k].free?'kostenlos in der Mediathek':'in deinem '+S[k].n+'-Abo'}.`})}
+   add({key:t.id,x:t,min:t.min,g:t.g,mood:t.mood,where:k,score:3.5+(t.neu?1:0),sub:`${t.k} · ${t.min} Min`,why:t.neu?`${t.neu}. Steht auf deiner Watchlist.`:`Liegt auf deiner Watchlist und ist ${S[k].free?'kostenlos in der Mediathek':'in deinem '+S[k].n+'-Abo'}.`})}
+  else if(!t.list){const k=t.svc.find(own);if(!k)return;const src=simOf(t.id)[0],i=interest(t);if(!src&&i.s<2)return;
+   add({key:t.id,x:t,min:t.min,g:t.g,mood:t.mood,where:k,score:1.5+(src?2:0),sub:`${t.k} · ${t.g} · ${t.min} Min`,why:src?`Ähnlich wie „${src.t}“, ${src.list==='watch'?'das du dir gemerkt hast':'das du schaust'}.`:`Neu für dich, ${S[k].free?'kostenlos':'im Abo'} bei ${S[k].n}.`})}
  });
- TV.forEach(v=>{const t=byId[v.id];if(st.th[t.id]==='down'||out.some(o=>o.key===t.id&&o.score>=5))return;const listed=t.list==='watch';
-  out.push({key:'tv-'+t.id,x:t,min:t.min,g:t.g,mood:t.mood,tv:v,score:listed?4.6:2,sub:`${v.time} · ${CH[v.ch]} · ${t.min} Min`,why:listed?`Steht auf deiner Watchlist und läuft heute um ${v.time} kostenlos auf ${CH[v.ch]}. Netflix brauchst du dafür nicht.`:`Heute ${v.time} auf ${CH[v.ch]}${v.after?', danach auch in der Mediathek':''}.`})});
- YT.forEach(y=>{if(st.th[y.id]==='down')return;out.push({key:y.id,x:y,min:y.min,g:y.g,mood:y.mood,where:'yt',yt:1,score:1.8,sub:`YouTube · ${y.chan} · ${y.min} Min`,why:`Kurz und gut, wenn du nichts Neues anfangen willst. Auf YouTube gefunden, Kanal „${y.chan}“.`})});
- out.forEach(o=>{if(f.mood&&o.mood.includes(f.mood))o.score+=2;if(f.genre&&o.g===f.genre)o.score+=2;if(f.zeit&&f.zeit<120&&o.min<=f.zeit)o.score+=1;if(f.zeit===120&&o.min>=90)o.score+=1.5});
+ TV.forEach(v=>{const t=byId[v.id],listed=t.list==='watch';
+  add({key:'tv-'+t.id,x:t,min:t.min,g:t.g,mood:t.mood,tv:v,score:listed?4.6:1.5,sub:`${v.time} · ${CH[v.ch]} · ${t.min} Min`,why:listed?`Steht auf deiner Watchlist und läuft heute um ${v.time} kostenlos auf ${CH[v.ch]}.`:`Heute ${v.time} auf ${CH[v.ch]}${v.after?', danach auch in der Mediathek':''}.`})});
+ YT.forEach(y=>{const h=y.tp.filter(p=>st.int.tp.includes(p));if(!h.length)return;
+  add({key:y.id,x:y,min:y.min,g:y.g,mood:y.mood,where:'yt',yt:1,score:1,sub:`YouTube · ${y.chan} · ${y.min} Min`,why:`Video zu deinem Thema ${h[0]}, gefunden auf YouTube.`})});
+ out.forEach(o=>{if(f.mood&&o.mood.includes(f.mood))o.score+=2;if(f.genre&&o.g===f.genre)o.score+=2;if(f.zeit&&f.zeit<120&&o.min<=f.zeit)o.score+=1;if(f.zeit===120&&o.min>=90)o.score+=1.5;
+  const h=o.hit.filter(x=>!o.why.includes(x)).slice(0,3);if(h.length)o.why+=` Passt zu: ${h.join(', ')}.`});
  return out.filter(o=>ok(o.min,o.g,o.mood)).sort((a,b)=>b.score-a.score);
 }
 let shift=0;
 
 /* ---------- Ansichten ---------- */
-const TABS=[['heute','Heute',I.home],['listen','Listen',I.list],['kalender','Kalender',I.cal],['claude','Claude',I.spark],['suche','Suche',I.search]];
-let tab='heute',lt='watching',sq='',sk='Alle',chat=[];
+const TABS=[['heute','Heute',I.home],['listen','Listen',I.list],['kalender','Kalender',I.cal],['fuerdich','Für dich',I.spark],['suche','Suche',I.search]];
+let tab='heute',lt='watching',sq='',sk='Alle',qsStep=0;
 function header(title,sub){return `<header class="hd"><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div><button class="ib" data-a="settings" aria-label="Einstellungen">${I.gear}</button></header>`}
 function carousel(id,title,small,items){return `<section class="sec"><div class="sh"><h2>${title}</h2><div style="display:flex;gap:10px;align-items:center">${small?`<small>${small}</small>`:''}<span class="arr"><button data-car="${id}" data-d="-1" aria-label="Zurück">‹</button><button data-car="${id}" data-d="1" aria-label="Weiter">›</button></span></div></div><div class="car" id="${id}" tabindex="0">${items}</div></section>`}
-function tipCard(o,i){const x=o.x;return `<article class="tip"><button data-open="${o.yt?'':x.id}" data-yt="${o.yt?x.id:''}" aria-label="${esc(x.t)} öffnen">${pt(x)}</button><div><div class="ct" style="margin-top:0">${esc(x.t)}</div><div class="cs">${esc(o.sub)}</div>${o.tv?`<span class="svc" style="margin-top:4px">${esc(CH[o.tv.ch])} · Live-TV</span>`:svcTag(o.where)}<div class="why">${esc(o.why)}</div><div class="acts"><button class="sm p" data-go="${o.key}">${I.play}${o.tv?'Erinnern':'Ansehen'}</button><button class="sm" data-th="${x.id}" data-v="up" aria-pressed="${st.th[x.id]==='up'}" aria-label="Daumen hoch">${I.up}</button><button class="sm" data-th="${x.id}" data-v="down" aria-pressed="false" aria-label="Daumen runter">${I.down}</button></div></div></article>`}
+function tipCard(o){const x=o.x;return `<article class="tip"><button data-open="${o.yt?'':x.id}" data-yt="${o.yt?x.id:''}" aria-label="${esc(x.t)} öffnen">${pt(x)}</button><div><div class="ct" style="margin-top:0">${esc(x.t)}</div><div class="cs">${esc(o.sub)}</div>${o.tv?`<span class="svc" style="margin-top:4px">${esc(CH[o.tv.ch])} · Live-TV</span>`:svcTag(o.where)}<div class="why">${esc(o.why)}</div><div class="acts"><button class="sm p" data-go="${o.key}">${I.play}${o.tv?'Erinnern':'Ansehen'}</button>${!o.yt&&!x.list?`<button class="sm" data-lst="${x.id}">${I.plus}Merken</button>`:''}</div></div></article>`}
+function chipGroup(key,arr,lab){return `<div class="pg"><div class="cs" style="padding:0 16px 6px;font-size:13px">${lab}</div><div class="chips" style="padding:0 16px">${arr.map(v=>`<button class="chip ${key==='no'?'no':''}" data-int="${key}" data-v="${esc(v)}" aria-pressed="${st.int[key].includes(v)}">${esc(v[0].toUpperCase()+v.slice(1))}</button>`).join('')}</div></div>`}
+const interestsBox=()=>`${chipGroup('g',GENRES,'Genres')}${chipGroup('m',MOODS,'Stimmungen')}${chipGroup('tp',TOPICS,'Themen')}${chipGroup('no',NOGOS,'No-Gos: werden nie vorgeschlagen')}`;
+function pcard(t,note){return `<button class="pc" data-open="${t.id}">${pt(t)}<div class="ct">${esc(t.t)}</div>${svcTag(bestSvc(t))}${note?`<div class="cs" style="font-size:12px">${esc(note)}</div>`:''}</button>`}
 function filters(){return `<div class="seg" role="group" aria-label="Verfügbare Zeit">${[[0,'Zeit egal'],[30,'30 Min'],[60,'1 Std'],[120,'2 Std+']].map(([v,l])=>`<button data-zeit="${v}" aria-pressed="${F.zeit===v}">${l}</button>`).join('')}</div><div class="chips" style="margin-top:10px" role="group" aria-label="Stimmung und Genre">${MOODS.map(m=>`<button class="chip" data-mood="${m}" aria-pressed="${F.mood===m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}<span style="width:1px;background:var(--s3);flex:none;margin:6px 2px"></span>${GENRES.map(g=>`<button class="chip" data-genre="${g}" aria-pressed="${F.genre===g}">${g}</button>`).join('')}</div>`}
 function vHeute(){
  const nf=T.filter(t=>t.list==='watching'&&newEps(t).length&&fits(t.min,t.g,t.mood));
@@ -338,7 +354,7 @@ function vHeute(){
  `<button class="big" data-a="pick">${I.dice}Kann nicht entscheiden</button>`+
  (cards?carousel('c-neu','Neue Folgen',`${nf.length} Serien`,cards):`<section class="sec"><div class="sh"><h2>Neue Folgen</h2></div><p class="note">Nichts Neues, das zu deinen Filtern passt.</p></section>`)+
  `<section class="sec"><div class="sh"><h2>Heute im TV</h2><small>ab 20:15</small></div><div>${tv.map(v=>{const t=byId[v.id];return `<button class="tv" data-open="${t.id}"><span class="tm">${v.time}</span><span><span class="ch">${CH[v.ch]}</span><div class="ct" style="margin:0">${esc(t.t)}</div><div class="cs">${esc(v.info)} · ${t.g}</div>${t.list==='watch'?'<span class="tag w">Aus deiner Watchlist</span>':t.list==='watching'?'<span class="tag">Schaust du gerade</span>':''}</span>${pt(t)}</button>`}).join('')||'<p class="note">Keine Sendung passt zu deinen Filtern.</p>'}</div></section>`+
- `<section class="sec"><div class="sh"><h2>Claudes Tipps</h2><small>${F.mood||F.genre||F.zeit?'gefiltert':'für heute Abend'}</small></div>${tips.map(tipCard).join('')||'<p class="note">Keine Tipps für diese Filter. Lockere einen Filter oder frag Claude im Chat.</p>'}<div class="row2"><button class="sm" data-a="more">Neu vorschlagen</button><button class="sm" data-a="chat">${I.spark}Weiter im Chat</button></div></section>`+
+ `<section class="sec"><div class="sh"><h2>Tipps für dich</h2><small>${F.mood||F.genre||F.zeit?'gefiltert':'für heute Abend'}</small></div>${tips.map(tipCard).join('')||'<p class="note">Keine Tipps für diese Filter. Lockere einen Filter oder passe deine Interessen an.</p>'}<div class="row2"><button class="sm" data-a="more">Neu vorschlagen</button><button class="sm" data-a="fd">${I.spark}Mehr für dich</button></div></section>`+
  `<section class="sec"><div class="sh"><h2>Abo-Check</h2><small>Dezember</small></div><div class="card"><h3>Disney+ seit 5 Wochen ungenutzt</h3><p>Auf deiner Watchlist warten aber „Funkstille“ (neu) und „Atlas der Stille“. Lohnt sich, wenn du diesen Monat reinschaust. Sonst: pausieren spart ${eur(disney)}.</p><h3 style="margin-top:14px">Prime Video: Pause bis Januar?</h3><p>„Graue Wölfe“ Staffel 3 startet am ${fD(dd(38))}. Bis dahin nutzt du Prime nicht. Pausieren spart ca. ${eur(prime)}.</p></div></section>`+
  `<p class="foot-n">Entwurf mit Beispieldaten. Titel, Termine und Preise sind erfunden.</p>`}
 function vListen(){
@@ -359,19 +375,25 @@ function vKalender(){
   if(i===2)ev.push({id:'stern',t:'Sternwarte',l:'21:45 · arte · Live-TV'});
   days.push({d,ev})}
  return header('Kalender','Die nächsten 7 Tage')+`<div class="row2"><button class="sm p" data-a="ical">${I.cal}Im iPhone-Kalender abonnieren</button></div><div class="dl" style="margin-top:10px">${days.map(({d,ev})=>`<div class="day"><div class="dn">${d.getDate()}.<small>${dayDiff(d)===0?'Heute':d.toLocaleDateString('de-DE',{weekday:'short'})}</small></div><div>${ev.map(e=>`<button class="ev" ${e.id?`data-open="${e.id}"`:''}><div class="ct" style="margin:0;font-size:15px">${esc(e.t)}</div><div class="cs">${esc(e.l)}</div></button>`).join('')||'<div class="empty">Nichts Neues</div>'}</div></div>`).join('')}</div><p class="note" style="margin-top:8px">Weiter voraus: „Graue Wölfe“ Staffel 3 am ${fD(dd(38))} (Liste Demnächst).</p>`}
-function vClaude(){
- if(!chat.length)chat.push({me:0,html:`Hallo! Ich kenne deine Listen, dein Geschmacksprofil, deine Abos und das TV-Programm von heute. Worauf hast du Lust?`});
- return `<header class="hd"><div><h1>Claude</h1><p>Dein Berater für den Abend</p></div><button class="ib" data-a="settings" aria-label="Einstellungen">${I.gear}</button></header><p class="note" style="margin-top:-6px">Im Entwurf antwortet eine Attrappe mit Beispieldaten. Claude selbst wird in Stufe 3 angebunden.</p><div class="chat" id="chat">${chat.map(m=>`<div class="msg ${m.me?'me':''}">${m.html}</div>`).join('')}</div><div class="chips" style="margin-top:14px">${['Was Lustiges, 30 Minuten','Etwas Spannendes für heute','Was läuft heute im TV?','Ein YouTube-Video zum Einschlafen'].map(q=>`<button class="chip" data-q="${q}">${q}</button>`).join('')}</div>`}
+function vFuerDich(){
+ const src=T.filter(t=>(t.list==='watching'||t.list==='watch')&&t.sim.length).slice(0,4);
+ const because=src.map(s=>{const items=s.sim.map(id=>byId[id]).filter(t=>t&&!isNo(t)&&t.list!=='watching');return items.length?carousel('c-'+s.id,`Weil du „${esc(s.t)}“ ${s.list==='watch'?'gemerkt hast':'schaust'}`,'',items.map(t=>pcard(t,t.list==='watch'?'Schon gemerkt':'')).join('')):''}).join('');
+ const fresh=T.filter(t=>!t.list&&!isNo(t)&&t.svc.some(own)).map(t=>({t,i:interest(t)})).filter(o=>o.i.s>=1.5).sort((a,b)=>b.i.s-a.i.s);
+ const yts=YT.filter(y=>!isNo(y)).map(y=>({y,h:y.tp.filter(p=>st.int.tp.includes(p))})).filter(o=>o.h.length);
+ return header('Für dich','Tipps nach deinen Interessen und Listen')+
+ `<div class="card" style="padding:14px 0 16px"><h3 style="padding:0 16px">Deine Interessen</h3><p class="cs" style="padding:0 16px;font-size:14px;margin:0">Antippen zum An- und Abwählen. Alle Tipps passen sich sofort an.</p>${interestsBox()}</div>`+
+ (fresh.length?carousel('c-fresh','Neu für dich','',fresh.map(o=>pcard(o.t,'Passt zu: '+o.i.hit.slice(0,2).join(', '))).join('')):'')+
+ because+
+ `<section class="sec"><div class="sh"><h2>YouTube zu deinen Themen</h2></div>${yts.map(o=>`<button class="li yl" data-yt="${o.y.id}"><span class="art">${still(o.y,o.y.id)}</span><span><div class="ct" style="margin:0;font-size:15px">${esc(o.y.t)}</div><div class="cs" style="font-size:13px">${esc(o.y.chan)} · ${o.y.min} Min</div><span class="tag">Thema: ${esc(o.h.join(', '))}</span></span></button>`).join('')||'<p class="note">Wähle oben Themen, dann erscheinen hier passende Videos.</p>'}<p class="note">In der fertigen App kommen die Videos aus der YouTube-Suche zu deinen Themen.</p></section>`+
+ `<p class="foot-n">Entwurf mit Beispieldaten.</p>`}
 function vSuche(){
  const kinds=['Alle','Serie','Film','Doku','Show'];
  return header('Suche','')+`<label class="srch">${I.search}<input id="q" type="search" placeholder="Serien, Filme, Dokus …" value="${esc(sq)}" autocomplete="off" aria-label="Suche"></label><div class="chips" style="margin-top:12px">${kinds.map(k=>`<button class="chip" data-sk="${k}" aria-pressed="${sk===k}">${k==='Alle'?'Alle':k+(k==='Serie'?'n':k==='Film'?'e':k==='Doku'?'s':'s')}</button>`).join('')}</div><div id="res" style="margin-top:12px">${resList()}</div>`}
 function resList(){const q=sq.trim().toLowerCase(),R=T.filter(t=>(sk==='Alle'||t.k===sk)&&(!q||(t.t+' '+t.g).toLowerCase().includes(q)));
  return `${R.map(t=>`<button class="li" data-open="${t.id}"><span>${pt(t)}</span><span><div class="ct" style="margin:0">${esc(t.t)}</div><div class="cs">${t.k} · ${t.g} · ${t.y}</div>${svcTag(bestSvc(t))}</span><span class="pill ${t.list==='watching'||t.list==='watch'?'on':''}">${t.list==='watching'?'Schaue ich':t.list==='watch'?'Watchlist':t.list==='done'?'Gesehen':'+'}</span></button>`).join('')||'<p class="note">Nichts gefunden. In der fertigen App wird die ganze TMDB-Datenbank durchsucht.</p>'}`}
 function render(){
- $('#main').innerHTML=({heute:vHeute,listen:vListen,kalender:vKalender,claude:vClaude,suche:vSuche})[tab]();
+ $('#main').innerHTML=({heute:vHeute,listen:vListen,kalender:vKalender,fuerdich:vFuerDich,suche:vSuche})[tab]();
  $('#tabs').innerHTML=TABS.map(([k,l,ic])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':''}>${ic}${l}</button>`).join('');
- const ci=$('#chatin');if(tab==='claude'&&!ci){$('#tabs').insertAdjacentHTML('beforebegin',`<form class="in" id="chatin"><input id="cq" placeholder="Frag Claude …" autocomplete="off" aria-label="Nachricht an Claude"><button aria-label="Senden">${I.send}</button></form>`)}
- if(tab!=='claude'&&ci)ci.remove();
 }
 
 /* ---------- Detail ---------- */
@@ -381,9 +403,9 @@ function openDetail(id){const t=byId[id];if(!t)return;if(dSeason===null||dSeason
  const sh=$('#sheet');
  sh.innerHTML=`<button class="ib close" data-a="close" aria-label="Schließen">${I.x}</button><div class="hero">${still(t,t.id+'k')}</div><div class="dh">${pt(t)}<div><h1>${esc(t.t)}</h1><div class="cs">${t.k} · ${t.g} · ${t.y} · ${t.min} Min</div></div></div><p class="desc">${esc(t.desc)}</p>
  <div class="row2" style="margin-top:14px"><button class="sm p" data-go="${t.id}">${I.play}Ansehen</button><button class="sm" data-lst="${t.id}">${t.list==='watch'?'Auf der Watchlist':t.list==='watching'?'Schaue ich':I.plus+'Watchlist'}</button></div>
- <div class="row2" style="margin-top:8px"><button class="sm" data-th="${t.id}" data-v="up" aria-pressed="${st.th[t.id]==='up'}">${I.up}Gefällt mir</button><button class="sm" data-th="${t.id}" data-v="down" aria-pressed="${st.th[t.id]==='down'}">${I.down}Nicht meins</button></div>
  <section class="sec"><div class="sh"><h2>Hier zu sehen</h2></div><div class="wh">${svcs.map(k=>`<div class="wr ${own(k)?'':'off'}">${svcTag(k)}<span class="pill ${own(k)?'on':''}">${isAbo(k)?'Im Abo':S[k].free?'Kostenlos':'Kein Abo'}</span></div>`).join('')}${tv.map(v=>`<div class="wr"><span class="svc"><i style="background:#fff"></i>${CH[v.ch]} · heute ${v.time}</span><span class="pill on">Live-TV</span></div>`).join('')}</div><p class="note">Später: Verfügbarkeit über TMDB, Daten von JustWatch.</p></section>
  ${s?`<section class="sec"><div class="sh"><h2>Folgen</h2>${st.spoiler?'<small>Spoiler-Schutz an</small>':''}</div>${t.seasons.length>1?`<div class="chips" style="margin-bottom:8px">${t.seasons.map(x=>`<button class="chip" data-season="${x.n}" aria-pressed="${x.n===s.n}">Staffel ${x.n}</button>`).join('')}</div>`:''}${s.eps.map(e=>{const out=dayDiff(e.date)<=0,k=t.id+s.n+'-'+e.n,sp=st.spoiler&&!e.seen&&!reveal.has(k);return `<div class="ep"><button class="art ${out&&sp?'sp':''}" data-rev="${k}" aria-label="Bild aufdecken">${out?still(t,t.id+s.n+e.n):''}${out?'':`<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--mut)">${fD(e.date)}</span>`}</button><div><div class="t ${out&&sp?'sp':''}">${e.n}. ${esc(e.t)}</div><div class="cs">${out?(dayDiff(e.date)>=-7?'Neu · ':'')+e.date.toLocaleDateString('de-DE'):'Erscheint '+rel(e.date)}</div></div>${out?`<button class="ck ${e.seen?'on':''}" data-ep="${t.id}|${s.n}|${e.n}" aria-label="Folge ${e.n} gesehen">${I.check}</button>`:'<span></span>'}</div>`}).join('')}</section>`:''}
+ ${t.sim.length?carousel('c-sim','Ähnliche Titel','',t.sim.map(i=>byId[i]).map(x=>pcard(x,x.list==='watch'?'Schon gemerkt':x.list==='watching'?'Schaust du':'')).join('')):''}
  <div style="height:40px"></div>`;
  sh.classList.add('open');sh.dataset.id=id}
 const closeDetail=()=>{$('#sheet').classList.remove('open');$('#sheet').dataset.id='';dSeason=null;render()};
@@ -392,25 +414,13 @@ const closeDetail=()=>{$('#sheet').classList.remove('open');$('#sheet').dataset.
 const layer=$('#layer');
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
 function pick(){const r=recs();if(!r.length){toast('Kein Titel passt zu deinen Filtern');return}const o=r[shift%Math.min(3,r.length)],x=o.x;
- layer.innerHTML=`<div class="modal" data-a="closem"><div class="mbox" role="dialog" aria-label="Claudes Wahl"><div class="cs">Claudes Wahl für heute Abend</div><div class="art" style="margin-top:10px">${still(x,x.id+'k')}</div><h2>${esc(x.t)}</h2><div class="cs">${esc(o.sub)}</div><p style="color:#d4d4d8;font-size:15px">${esc(o.why)} ${F.mood?`Passt zu „${F.mood}“.`:''} ${o.min<=60?'Du bist vor 22 Uhr durch.':''}</p><div class="row2" style="padding:0;margin-top:14px"><button class="sm p" data-go="${o.key}">${I.play}Los geht's</button><button class="sm" data-a="repick">Andere Wahl</button></div></div></div>`}
+ layer.innerHTML=`<div class="modal" data-a="closem"><div class="mbox" role="dialog" aria-label="Deine Wahl"><div class="cs">Deine Wahl für heute Abend</div><div class="art" style="margin-top:10px">${still(x,x.id+'k')}</div><h2>${esc(x.t)}</h2><div class="cs">${esc(o.sub)}</div><p style="color:#d4d4d8;font-size:15px">${esc(o.why)} ${F.mood?`Passt zu „${F.mood}“.`:''} ${o.min<=60?'Du bist vor 22 Uhr durch.':''}</p><div class="row2" style="padding:0;margin-top:14px"><button class="sm p" data-go="${o.key}">${I.play}Los geht's</button><button class="sm" data-a="repick">Andere Wahl</button></div></div></div>`}
 function ical(){layer.innerHTML=`<div class="modal" data-a="closem"><div class="mbox" role="dialog" aria-label="Kalender abonnieren"><h2 style="margin-top:0">Kalender abonnieren</h2><p style="color:#d4d4d8;font-size:15px">Einmal einrichten, dann stehen neue Folgen deiner Serien, TV-Termine deiner Titel und Sport-Großereignisse automatisch im Apple-Kalender. Das ersetzt die Push-Nachrichten.</p><div class="srch" style="margin:12px 0"><input readonly value="webcal://streaminggott.app/kal/beispiel.ics" aria-label="Kalender-Adresse"></div><ol style="color:#d4d4d8;font-size:15px;padding-left:20px;margin:0 0 14px"><li>Adresse kopieren</li><li>iPhone: Einstellungen › Kalender › Accounts › Account hinzufügen › Andere › Kalenderabo hinzufügen</li><li>Adresse einfügen, fertig</li></ol><div class="row2" style="padding:0"><button class="sm p" data-a="copy">Adresse kopieren</button><button class="sm" data-a="closem2">Schließen</button></div><p class="note" style="padding:8px 0 0">Beispieladresse, im Entwurf noch ohne Funktion.</p></div></div>`}
 let qsSel={};
-function quickstart(){qsSel={};T.forEach(t=>{if(t.list==='watching'||t.list==='watch')qsSel[t.id]=t.list});drawQs()}
-function drawQs(){const n=Object.keys(qsSel).length;layer.innerHTML=`<div class="qs" role="dialog" aria-label="Schnellstart"><div class="scr"><header class="hd" style="display:block"><h1>Was schaust du?</h1><p>Einmal tippen: Schaue ich gerade. Zweimal: Merken. Dreimal: abwählen.</p></header><div class="grid" style="margin-top:8px">${T.filter(t=>t.k!=='Show'||true).map(t=>`<button class="gp" data-qs="${t.id}" data-s="${qsSel[t.id]||''}">${`<span class="pt">${poster(t)}<span class="st">${qsSel[t.id]==='watching'?I.check:qsSel[t.id]==='watch'?I.plus:''}</span></span>`}<div class="ct">${esc(t.t)}</div><div class="cs" style="font-size:12px">${qsSel[t.id]==='watching'?'Schaue ich':qsSel[t.id]==='watch'?'Merken':t.k+' · '+t.g}</div></button>`).join('')}</div><p class="note" style="margin-top:12px">In der fertigen App: aktuelle und beliebte Titel aus deinen Diensten, plus Suche.</p></div><div class="foot"><button class="sm" data-a="qsskip">Überspringen</button><button class="sm p" data-a="qsdone">Fertig${n?` (${n})`:''}</button></div></div>`}
-function reply(q){
- const s=q.toLowerCase(),f={zeit:0,mood:'',genre:''};
- MOODS.forEach(m=>{if(s.includes(m.slice(0,5)))f.mood=m});if(s.includes('einschlaf')||s.includes('ruhig'))f.mood='entspannt';
- GENRES.forEach(g=>{if(s.includes(g.toLowerCase()))f.genre=g});
- const mm=s.match(/(\d+)\s*min/);if(mm)f.zeit=+mm[1];if(s.includes('stunde'))f.zeit=60;
- let r=recs({f});
- if(s.includes('youtube'))r=r.filter(o=>o.yt);if(s.includes(' tv')||s.includes('fernseh'))r=r.filter(o=>o.tv);
- r=r.slice(0,3);
- const intro=!r.length?'Dazu finde ich in deinen Listen und im heutigen Programm leider nichts. Soll ich die Filter lockern?':
-  s.includes('youtube')?'Für zum Einschlafen nehme ich etwas Ruhiges ohne Cliffhanger:':
-  s.includes(' tv')||s.includes('fernseh')?'Heute Abend im linearen TV, passend zu dir:':
-  `Hier meine Vorschläge${f.mood?` für „${f.mood}“`:''}${f.zeit?`, höchstens etwa ${f.zeit} Minuten`:''}:`;
- return esc(intro)+r.map(o=>`<div class="tip"><button data-open="${o.yt?'':o.x.id}" data-yt="${o.yt?o.x.id:''}" aria-label="${esc(o.x.t)}">${pt(o.x)}</button><div><div class="ct" style="margin:0;font-size:15px">${esc(o.x.t)}</div><div class="cs" style="font-size:13px">${esc(o.sub)}</div><div class="why" style="font-size:13px">${esc(o.why)}</div><div class="acts" style="margin-top:6px"><button class="sm" data-lst="${o.yt?'':o.x.id}" style="height:30px;font-size:13px">${o.yt?'Auf YouTube öffnen':'Zur Watchlist'}</button></div></div></div>`).join('')}
-function ask(q){if(!q.trim())return;chat.push({me:1,html:esc(q)});chat.push({me:0,html:reply(q)});render();const m=$('#main');m.scrollTop=m.scrollHeight}
+function quickstart(){qsStep=0;qsSel={};T.forEach(t=>{if(t.list==='watching'||t.list==='watch')qsSel[t.id]=t.list});drawQs()}
+function drawQs(){const n=Object.keys(qsSel).length;if(qsStep===0){layer.innerHTML=`<div class="qs" role="dialog" aria-label="Schnellstart"><div class="scr"><header class="hd" style="display:block"><p>Schritt 1 von 2</p><h1>Was interessiert dich?</h1><p>Daraus berechnet die App deine Tipps. Du kannst das jederzeit unter „Für dich“ ändern.</p></header>${interestsBox()}</div><div class="foot"><button class="sm" data-a="qsskip">Überspringen</button><button class="sm p" data-a="qsnext">Weiter</button></div></div>`;return}
+ layer.innerHTML=`<div class="qs" role="dialog" aria-label="Schnellstart"><div class="scr"><header class="hd" style="display:block"><p>Schritt 2 von 2</p><h1>Was schaust du?</h1><p>Einmal tippen: Schaue ich gerade. Zweimal: Merken. Dreimal: abwählen.</p></header><div class="grid" style="margin-top:8px">${T.filter(t=>t.k!=='Show'||true).map(t=>`<button class="gp" data-qs="${t.id}" data-s="${qsSel[t.id]||''}">${`<span class="pt">${poster(t)}<span class="st">${qsSel[t.id]==='watching'?I.check:qsSel[t.id]==='watch'?I.plus:''}</span></span>`}<div class="ct">${esc(t.t)}</div><div class="cs" style="font-size:12px">${qsSel[t.id]==='watching'?'Schaue ich':qsSel[t.id]==='watch'?'Merken':t.k+' · '+t.g}</div></button>`).join('')}</div><p class="note" style="margin-top:12px">In der fertigen App: aktuelle und beliebte Titel aus deinen Diensten, plus Suche.</p></div><div class="foot"><button class="sm" data-a="qsskip">Überspringen</button><button class="sm p" data-a="qsdone">Fertig${n?` (${n})`:''}</button></div></div>`}
+
 function settings(){
  const keys=['prime','disney','apple','rtl','joyn','netflix','wow'];
  const sum=keys.filter(isAbo).reduce((a,k)=>a+price(k),0);
@@ -418,8 +428,7 @@ function settings(){
  sh.innerHTML=`<button class="ib close" data-a="close" aria-label="Schließen">${I.x}</button><div class="scr" style="overflow:visible"><header class="hd"><div><h1>Einstellungen</h1><p>Abos zusammen: ${eur(sum)} im Monat</p></div></header>
  <section class="sec" style="margin-top:6px"><div class="sh"><h2>Deine Dienste</h2><small>Preis pro Monat</small></div><div class="set">${keys.map(k=>`<div class="sr">${svcTag(k)}<input type="number" step="0.01" min="0" inputmode="decimal" id="pr-${k}" data-price="${k}" value="${price(k).toFixed(2)}" aria-label="Preis ${S[k].n}" ${isAbo(k)?'':'disabled style="opacity:.4"'}><button class="sw" role="switch" data-abo="${k}" aria-checked="${isAbo(k)}" aria-label="${S[k].n} abonniert"></button></div>`).join('')}</div><p class="note">Kostenlos immer dabei: YouTube, ARD und ZDF Mediathek, arte. Preise sind Beispielwerte.</p></section>
  <section class="sec"><div class="sh"><h2>Abo-Check</h2><small>letzte 30 Tage</small></div><div class="set">${keys.filter(isAbo).map(k=>`<div class="sr" style="grid-template-columns:minmax(0,1fr) auto">${svcTag(k)}<span class="cs" style="white-space:nowrap">${USAGE[k]?USAGE[k].toLocaleString('de-DE')+' Std geschaut':'ungenutzt '+(LAST[k]?'('+LAST[k]+')':'')}</span></div>`).join('')}</div></section>
- <section class="sec"><div class="sh"><h2>Geschmacksprofil</h2></div><div style="padding:0 18px"><textarea id="profile" aria-label="Geschmacksprofil">${esc(st.profile)}</textarea><p class="note" style="padding:6px 0 0">Claude bekommt diesen Text bei jeder Anfrage mit.</p></div></section>
- <section class="sec"><div class="set"><div class="sr" style="grid-template-columns:minmax(0,1fr) auto"><span>Spoiler-Schutz<div class="cs" style="font-size:13px">Bilder und Titel ungesehener Folgen unscharf</div></span><button class="sw" role="switch" data-a="spoiler" aria-checked="${st.spoiler}" aria-label="Spoiler-Schutz"></button></div><button class="sr" data-a="ical" style="grid-template-columns:minmax(0,1fr) auto;text-align:left;width:100%"><span>Kalender-Abo</span><span class="cs">›</span></button><button class="sr" data-a="qs" style="grid-template-columns:minmax(0,1fr) auto;text-align:left;width:100%"><span>Schnellstart erneut öffnen</span><span class="cs">›</span></button><button class="sr" data-a="reset" style="grid-template-columns:minmax(0,1fr) auto;text-align:left;width:100%;color:#ff453a"><span>Entwurf zurücksetzen</span><span></span></button></div></section>
+ <section class="sec"><div class="set"><div class="sr" style="grid-template-columns:minmax(0,1fr) auto"><span>Spoiler-Schutz<div class="cs" style="font-size:13px">Bilder und Titel ungesehener Folgen unscharf</div></span><button class="sw" role="switch" data-a="spoiler" aria-checked="${st.spoiler}" aria-label="Spoiler-Schutz"></button></div><button class="sr" data-a="fd" style="grid-template-columns:minmax(0,1fr) auto;text-align:left;width:100%"><span>Interessen bearbeiten</span><span class="cs">›</span></button><button class="sr" data-a="ical" style="grid-template-columns:minmax(0,1fr) auto;text-align:left;width:100%"><span>Kalender-Abo</span><span class="cs">›</span></button><button class="sr" data-a="qs" style="grid-template-columns:minmax(0,1fr) auto;text-align:left;width:100%"><span>Schnellstart erneut öffnen</span><span class="cs">›</span></button><button class="sr" data-a="reset" style="grid-template-columns:minmax(0,1fr) auto;text-align:left;width:100%;color:#ff453a"><span>Entwurf zurücksetzen</span><span></span></button></div></section>
  <p class="foot-n">Streaminggott · Entwurf v0 · Beispieldaten</p></div>`;
  sh.classList.add('open')}
 
@@ -433,24 +442,24 @@ document.addEventListener('click',e=>{
  if(d.car){const c=document.getElementById(d.car);c.scrollBy({left:+d.d*(c.clientWidth*.8),behavior:'smooth'});return}
  if(d.lt){lt=d.lt;render();return}
  if(d.sk){sk=d.sk;render();return}
- if(d.q){ask(d.q);return}
  if(d.yt){toast('Würde das Video in der YouTube-App öffnen');return}
  if(d.open){layer.innerHTML='';reveal=new Set();dSeason=null;openDetail(d.open);return}
  if(d.season){dSeason.n=+d.season;openDetail(dSeason.id);return}
  if(d.rev){if(b.classList.contains('sp')){reveal.add(d.rev);openDetail($('#sheet').dataset.id)}return}
  if(d.ep){const[id,sn,en]=d.ep.split('|'),t=byId[id],s=t.seasons.find(x=>x.n===+sn),ep=s.eps.find(x=>x.n===+en);setSeen(t,s,ep,!ep.seen);openDetail(id);return}
  if(d.seen){const t=byId[d.seen],n=nextUp(t);if(n){setSeen(t,n.s,n.e,true);toast(`${t.t}: S${n.s.n} F${n.e.n} gesehen`);render()}return}
- if(d.th){const id=d.th,v=d.v;st.th[id]=st.th[id]===v?'':v;save();if(v==='down'&&st.th[id])toast('Verstanden, kommt nicht mehr in die Tipps');if($('#sheet').dataset.id)openDetail($('#sheet').dataset.id);else render();return}
  if(d.lst!==undefined){if(!d.lst){toast('Würde das Video in der YouTube-App öffnen');return}const t=byId[d.lst];const nx=t.list==='watch'?(t.seasons?'watching':null):t.list==='watching'?null:'watch';setList(t.id,nx);toast(nx==='watch'?'Zur Watchlist hinzugefügt':nx==='watching'?'Jetzt unter „Schaue ich“':'Aus deinen Listen entfernt');if($('#sheet').dataset.id)openDetail(t.id);else render();return}
  if(d.go){const o=recs({f:{zeit:0,mood:'',genre:''}}).find(r=>r.key===d.go)||recs().find(r=>r.key===d.go);const t=byId[d.go];
   if(o&&o.tv)toast(`Erinnerung um ${o.tv.time} gesetzt (Kalender)`);else if(o&&o.yt)toast('Würde das Video in der YouTube-App öffnen');else{const k=o?o.where:bestSvc(t);toast(`Würde ${S[k].n} öffnen`)}return}
+ if(d.int){const a=st.int[d.int],i=a.indexOf(d.v);if(i<0)a.push(d.v);else a.splice(i,1);save();const q=layer.querySelector('.qs .scr');if(q){const sc=q.scrollTop;drawQs();layer.querySelector('.qs .scr').scrollTop=sc}else{const m=$('#main'),sc=m.scrollTop;render();m.scrollTop=sc}return}
  if(d.qs){const c=qsSel[d.qs];qsSel[d.qs]=!c?'watching':c==='watching'?'watch':undefined;if(!qsSel[d.qs])delete qsSel[d.qs];const sc=layer.querySelector('.scr').scrollTop;drawQs();layer.querySelector('.scr').scrollTop=sc;return}
  const a=d.a;
  if(a==='settings')settings();
  else if(a==='close')closeDetail();
  else if(a==='pick'||a==='repick'){if(a==='repick')shift++;pick()}
  else if(a==='more'){shift++;render()}
- else if(a==='chat'){tab='claude';render()}
+ else if(a==='fd'){$('#sheet').classList.remove('open');$('#sheet').dataset.id='';tab='fuerdich';$('#main').scrollTop=0;render()}
+ else if(a==='qsnext'){qsStep=1;drawQs();layer.querySelector('.scr').scrollTop=0}
  else if(a==='ical')ical();
  else if((a==='closem'&&e.target===b)||a==='closem2')layer.innerHTML='';
  else if(a==='copy'){try{navigator.clipboard.writeText('webcal://streaminggott.app/kal/beispiel.ics').then(()=>toast('Adresse kopiert'),()=>toast('Kopieren nicht erlaubt'))}catch(er){toast('Kopieren nicht erlaubt')}}
@@ -461,8 +470,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.price){const v=parseFloat(t.value);if(!isNaN(v)&&v>=0){st.price[t.dataset.price]=v;save();settings()}}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-abo]');if(!b)return;const k=b.dataset.abo;st.abo[k]=!isAbo(k);save();settings()});
-document.addEventListener('input',e=>{if(e.target.id==='q'){sq=e.target.value;$('#res').innerHTML=resList()}if(e.target.id==='profile'){st.profile=e.target.value;save()}});
-document.addEventListener('submit',e=>{e.preventDefault();const i=$('#cq');if(i){const v=i.value;i.value='';ask(v)}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){sq=e.target.value;$('#res').innerHTML=resList()}});
 document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.car');if(c&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();c.scrollBy({left:(e.key==='ArrowRight'?1:-1)*c.clientWidth*.8,behavior:'smooth'})}if(e.key==='Escape'){if(layer.innerHTML)layer.innerHTML='';else if($('#sheet').classList.contains('open'))closeDetail()}});
 
 render();
