@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Streaminggott">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <title>Streaminggott Entwurf</title>
 <meta name="claude:search" content="Klickbarer Entwurf einer dunklen iPhone-Web-App für den Fernsehabend: neue Folgen eigener Serien, Highlights im linearen TV und Tipps nach eigenen Interessen, Listen, Kalender und Suche. Interessen-Profil mit Genres, Themen und No-Gos, ähnliche Titel und YouTube-Videos zu Themen. Große Poster und Karussells im Stil der Apple TV App; Serien-Tracker und Watchlist mit Beispieldaten.">
 <style>
@@ -492,6 +498,7 @@ document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.close
 
 render();
 if(!st.qs)quickstart();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js')}catch(e){}
 }
 </script>
 </body>
