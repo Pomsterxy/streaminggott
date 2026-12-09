@@ -16,18 +16,19 @@ Serien gibt, was im Fernsehen läuft, und die mit Claude eine passende Auswahl e
 | Claude | Abendvorschlag per Knopfdruck **und** Chat für Rückfragen; darf auch YouTube-Videos empfehlen |
 | API-Schlüssel | Noch keiner vorhanden. Die App läuft auch ohne, die Beratung wird aktiv, sobald der Schlüssel hinterlegt ist |
 | Region | Deutschland, deutsche Sprache |
-| Deine Dienste | Prime Video, Disney+, Apple TV+, RTL+, Joyn – plus YouTube (kostenlos) |
+| Deine Dienste | Prime Video, Disney+, Apple TV+, RTL+, Joyn – plus kostenlos: YouTube, ARD/ZDF-Mediathek, arte, 3sat |
 | Andere Dienste | Werden angezeigt, deine Dienste aber hervorgehoben und von Claude bevorzugt |
 | Lineares TV | Öffentlich-rechtliche Sender und Privatsender (kein Pay-TV) |
-| Inhalte | Serien, Filme, Dokus und Reportagen, Shows und Sport |
+| Inhalte | Serien, Filme, Dokus und Reportagen, Shows; Sport nur Großereignisse (Olympia, WM/EM, Finals) |
 | Bilder | Poster bzw. Cover und Standbilder der Episoden |
 | Listen | Ich schaue gerade, Watchlist, Neue Folgen bzw. neu verfügbar, Demnächst |
 | Fortschritt | Manuell in der App abhaken |
-| Push | Keine |
+| Push | Keine – stattdessen abonnierbarer iPhone-Kalender |
 | Startseite | „Heute Abend“ mit drei Bereichen |
 | Filter | Verfügbare Zeit, Stimmung, Genre |
 | Design | Dunkel, im Stil der Apple TV App |
 | Hosting | Cloud im Gratis-Tarif |
+| Extras | Spoiler-Schutz, Daumen hoch/runter, Geschmacksprofil, „Kann nicht entscheiden“-Knopf, Abo-Check |
 | Nächster Schritt | Klickbarer Entwurf mit Beispieldaten |
 
 ## 3. Bildschirme
@@ -68,6 +69,39 @@ Die Wochenansicht von „Demnächst“: welche Folge an welchem Tag auf welchem 
 - Die Detailseite zeigt das Poster, die Beschreibung, **„Hier zu sehen“** (Dienste mit deinen Abos zuerst),
   nächste TV-Ausstrahlungen und die Staffeln mit Episodenliste samt Standbildern und Häkchen.
 
+### 3.6 Einstellungen (Zahnrad oben rechts)
+- Deine Dienste inklusive Monatspreis (für den Abo-Check)
+- Geschmacksprofil für Claude
+- Link zum Kalender-Abo
+- Spoiler-Schutz ein oder aus
+
+## 3a. Zusatzfunktionen
+
+**Spoiler-Schutz:** Standbilder und Beschreibungen von Folgen, die du noch nicht gesehen hast, erscheinen
+unscharf. Ein Tippen deckt sie auf. Auch Claude verrät nichts über deinen Stand hinaus.
+
+**Daumen hoch / runter:** Auf jeder Detailseite und an jedem Claude-Tipp kannst du einen Daumen vergeben.
+Claude lernt daraus deinen Geschmack, und Titel mit Daumen runter werden nicht erneut empfohlen.
+
+**Geschmacksprofil:** Ein freier Text, den du selbst pflegst (z. B. „Mag britische Krimis, keine Sitcoms mit Lachern“).
+Er geht bei jeder Anfrage an Claude mit.
+
+**„Kann nicht entscheiden“:** Ein großer Knopf auf der Startseite. Claude wählt genau **einen** Titel für heute
+Abend, mit Begründung, „Wo/Wann“ und dem Knopf „Los geht's“, der die App des Dienstes öffnet.
+
+**Abo-Check (monatlich):** Eine Karte auf der Startseite und eine Übersicht in den Einstellungen.
+Sie zeigt pro Dienst den Preis, wie viel du dort im letzten Monat geschaut hast (aus deinen Häkchen)
+und was demnächst kommt. Daraus folgt ein Hinweis wie: „Disney+ seit 6 Wochen ungenutzt, die nächste
+Staffel von X kommt im März. Pausieren spart ca. 30 €.“
+
+**Kalender-Abo:** Eine Kalender-Adresse (iCal), die du einmal auf dem iPhone abonnierst. Darin stehen automatisch:
+- neue Folgen und Staffelstarts deiner Serien,
+- TV-Termine von Titeln aus deinen Listen,
+- Sport-Großereignisse im TV.
+
+**Mediatheken und „Verpasst?“:** ARD, ZDF, arte und 3sat zählen als kostenlose Dienste.
+Bei TV-Sendungen, die schon gelaufen sind, zeigt die App an, wenn sie in der Mediathek, auf RTL+ oder bei Joyn abrufbar sind.
+
 ## 4. Automatik – was die App selbst erledigt
 
 Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
@@ -76,7 +110,9 @@ Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
 2. Neue Folgen landen in **Neue Folgen**, angekündigte Termine in **Demnächst**.
 3. Wenn eine fertige Serie eine neue Staffel bekommt, wandert sie zurück zu **Ich schaue gerade**.
 4. Wenn ein Watchlist-Titel neu auf einem deiner Dienste verfügbar ist, wird er markiert.
-5. Es lädt das TV-Programm für heute und morgen für deine Sender.
+5. Es lädt das TV-Programm für heute und morgen für deine Sender und erkennt Titel aus deinen Listen sowie Sport-Großereignisse.
+6. Es aktualisiert den Kalender-Feed.
+7. Einmal im Monat erstellt es den Abo-Check.
 
 ## 5. Datenquellen
 
@@ -128,15 +164,17 @@ Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
 |---|---|
 | **0 – Klickbarer Entwurf** | Alle Bildschirme mit Beispieldaten auf dem iPhone durchklickbar, Feedback einholen |
 | 1 – Grundgerüst | Suche, Detailseite, Listen, Fortschritt, „Wo zu sehen“, echte TMDB-Daten |
-| 2 – Automatik | Tägliche Aktualisierung, Neue Folgen, Demnächst, Kalender, Startseite „Heute“ |
-| 3 – Claude | Abendvorschlag und Chat, inklusive YouTube-Empfehlungen |
-| 4 – TV-Programm | Anbindung der gewählten Quelle, TV-Bereich auf „Heute“ und Detailseiten |
+| 2 – Automatik | Tägliche Aktualisierung, Neue Folgen, Demnächst, Kalender inklusive iCal-Abo, Startseite „Heute“, Spoiler-Schutz |
+| 3 – Claude | Abendvorschlag, Chat, „Kann nicht entscheiden“, Geschmacksprofil, Daumen, YouTube-Empfehlungen |
+| 4 – TV-Programm | Anbindung der gewählten Quelle, TV-Bereich auf „Heute“, „Verpasst?“, Sport-Großereignisse |
+| 5 – Abo-Check | Preise, Nutzungsauswertung, monatliche Hinweise |
 
 ## 10. Bewusst nicht in Version 1
 
 - Push-Benachrichtigungen
 - Mehrere Nutzer oder Profile
-- Archiv „Gesehen/Abgebrochen“ mit Bewertungen (kann später helfen, Claudes Tipps zu verbessern)
+- Eigene Liste „Gesehen/Abgebrochen“ (Bewertungen gibt es über die Daumen)
+- „Was bisher geschah“-Zusammenfassungen
 - Import aus Trakt oder TV Time
 - Trailer und große Hintergrundbilder
 - YouTube-Kanäle abonnieren bzw. verfolgen
