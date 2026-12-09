@@ -99,6 +99,10 @@ Staffel von X kommt im März. Pausieren spart ca. 30 €.“
 - TV-Termine von Titeln aus deinen Listen,
 - Sport-Großereignisse im TV.
 
+**Schnellstart:** Beim ersten Öffnen erscheint ein Raster mit Postern beliebter und aktueller Titel.
+Ein Tippen markiert „Schaue ich“, zweimal Tippen „Merken“. So sind deine Listen in wenigen Minuten gefüllt
+und Claudes Tipps ab dem ersten Abend brauchbar. Der Schnellstart lässt sich in den Einstellungen erneut öffnen.
+
 **Mediatheken und „Verpasst?“:** ARD, ZDF, arte und 3sat zählen als kostenlose Dienste.
 Bei TV-Sendungen, die schon gelaufen sind, zeigt die App an, wenn sie in der Mediathek, auf RTL+ oder bei Joyn abrufbar sind.
 
@@ -163,7 +167,7 @@ Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
 | Stufe | Inhalt |
 |---|---|
 | **0 – Klickbarer Entwurf** | Alle Bildschirme mit Beispieldaten auf dem iPhone durchklickbar, Feedback einholen |
-| 1 – Grundgerüst | Suche, Detailseite, Listen, Fortschritt, „Wo zu sehen“, echte TMDB-Daten |
+| 1 – Grundgerüst | Schnellstart, Suche, Detailseite, Listen, Fortschritt, „Wo zu sehen“, echte TMDB-Daten |
 | 2 – Automatik | Tägliche Aktualisierung, Neue Folgen, Demnächst, Kalender inklusive iCal-Abo, Startseite „Heute“, Spoiler-Schutz |
 | 3 – Claude | Abendvorschlag, Chat, „Kann nicht entscheiden“, Geschmacksprofil, Daumen, YouTube-Empfehlungen |
 | 4 – TV-Programm | Anbindung der gewählten Quelle, TV-Bereich auf „Heute“, „Verpasst?“, Sport-Großereignisse |
