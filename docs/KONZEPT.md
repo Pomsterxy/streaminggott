@@ -13,10 +13,10 @@ Serien gibt, was im Fernsehen läuft, und die mit Claude eine passende Auswahl e
 |---|---|
 | Plattform | Web-App (PWA), auf dem iPhone über „Zum Home-Bildschirm“ installierbar |
 | Nutzer | Nur du, ein Profil, Zugang per Passwort geschützt |
-| Claude | Abendvorschlag per Knopfdruck **und** Chat für Rückfragen |
+| Claude | Abendvorschlag per Knopfdruck **und** Chat für Rückfragen; darf auch YouTube-Videos empfehlen |
 | API-Schlüssel | Noch keiner vorhanden. Die App läuft auch ohne, die Beratung wird aktiv, sobald der Schlüssel hinterlegt ist |
 | Region | Deutschland, deutsche Sprache |
-| Deine Dienste | Prime Video, Disney+, Apple TV+, RTL+, Joyn |
+| Deine Dienste | Prime Video, Disney+, Apple TV+, RTL+, Joyn – plus YouTube (kostenlos) |
 | Andere Dienste | Werden angezeigt, deine Dienste aber hervorgehoben und von Claude bevorzugt |
 | Lineares TV | Öffentlich-rechtliche Sender und Privatsender (kein Pay-TV) |
 | Inhalte | Serien, Filme, Dokus und Reportagen, Shows und Sport |
@@ -40,6 +40,7 @@ Unten gibt es eine Tab-Leiste wie in iOS-Apps:
    Es enthält alles, was seit deiner letzten gesehenen Folge neu ist.
 2. **Heute im TV**: Highlights ab etwa 20:15 auf deinen Sendern, mit Uhrzeit, Senderlogo, Poster und Genre.
 3. **Claudes Tipp**: 3–5 Empfehlungen mit kurzer Begründung („Passt zu deiner Stimmung: spannend, 45 Min.“).
+   Darunter können auch YouTube-Videos sein.
    - Die Filterchips oben (Zeit, Stimmung, Genre) wirken auf alle drei Bereiche.
    - Mit dem Knopf „Neu vorschlagen“ und dem Link „Weiter im Chat“ geht es tiefer.
 
@@ -57,6 +58,10 @@ Die Wochenansicht von „Demnächst“: welche Folge an welchem Tag auf welchem 
 ### 3.4 Claude (Chat)
 - Ein Chat, in dem Claude deine Listen, deinen Fortschritt, deine Dienste und das heutige TV-Programm kennt.
 - Empfohlene Titel erscheinen als antippbare Karten, mit „Zur Watchlist“ in einem Tipp.
+- **YouTube:** Claude kann auch YouTube-Videos vorschlagen (z. B. Dokus, Reportagen, Video-Essays,
+  passend zu Stimmung und Zeit). Claude sucht dafür selbst über die YouTube-Suche. Es werden nur Videos angezeigt,
+  die dort wirklich gefunden wurden, mit Vorschaubild, Kanal und Länge. Erfundene Links gibt es nicht.
+  Ein Tippen öffnet das Video in der YouTube-App.
 
 ### 3.5 Suche und Detailseite
 - Die Suche umfasst Serien, Filme und Dokus.
@@ -81,6 +86,7 @@ Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
 | Poster und Standbilder | TMDB | In mehreren Größen |
 | „Wo zu sehen“ (DE) | TMDB Watch Providers (Daten von JustWatch) | Enthält Prime, Disney+, Apple TV+, RTL+, Joyn usw. Quellenhinweis ist Pflicht |
 | TV-Programm | **Noch zu klären** | Siehe Risiko 1 |
+| YouTube-Videos für Claudes Tipps | **YouTube Data API** (Google) | Kostenloser Schlüssel; das Tageskontingent reicht für eine Person locker |
 | Beratung | **Claude API** (Anthropic) | Abrechnung nach Verbrauch, sobald der Schlüssel vorhanden ist |
 
 ## 6. Technik
@@ -93,6 +99,7 @@ Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
 - **Schutz:** Ein einfacher Passwort-Login (nur ein Nutzer)
 - **Claude-Anbindung:** Die App schickt Claude eine kompakte Zusammenfassung (Listen, Fortschritt,
   neue Folgen, TV heute, Filter) und erhält Empfehlungen als strukturierte Daten, damit sie als Karten erscheinen.
+  Für YouTube bekommt Claude ein Werkzeug „YouTube durchsuchen“, das das Backend ausführt.
 
 ## 7. Kosten (Schätzung)
 
@@ -100,6 +107,7 @@ Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
 |---|---|
 | Hosting und Datenbank | 0 € (Gratis-Tarife reichen für eine Person) |
 | TMDB | 0 € |
+| YouTube Data API | 0 € |
 | Claude API | Nach Verbrauch, bei einigen Abendvorschlägen und Chats pro Woche voraussichtlich wenige Euro im Monat. Ein Ausgabelimit ist in der Anthropic Console einstellbar |
 
 ## 8. Risiken und offene Punkte
@@ -111,6 +119,8 @@ Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
 2. **Genauigkeit „neue Folge verfügbar“:** TMDB kennt das Ausstrahlungsdatum. Bei manchen Diensten
    erscheinen Folgen in Deutschland später oder zu anderen Uhrzeiten, deshalb kann es kleine Abweichungen geben.
 3. **Claude-API-Schlüssel:** Den musst du anlegen (console.anthropic.com). Eine Anleitung folgt, wenn es so weit ist.
+4. **YouTube-API-Schlüssel:** Für die YouTube-Empfehlungen brauchst du zusätzlich einen kostenlosen Schlüssel
+   aus der Google Cloud Console. Auch dafür gibt es eine Anleitung, wenn es so weit ist.
 
 ## 9. Fahrplan
 
@@ -119,7 +129,7 @@ Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
 | **0 – Klickbarer Entwurf** | Alle Bildschirme mit Beispieldaten auf dem iPhone durchklickbar, Feedback einholen |
 | 1 – Grundgerüst | Suche, Detailseite, Listen, Fortschritt, „Wo zu sehen“, echte TMDB-Daten |
 | 2 – Automatik | Tägliche Aktualisierung, Neue Folgen, Demnächst, Kalender, Startseite „Heute“ |
-| 3 – Claude | Abendvorschlag und Chat |
+| 3 – Claude | Abendvorschlag und Chat, inklusive YouTube-Empfehlungen |
 | 4 – TV-Programm | Anbindung der gewählten Quelle, TV-Bereich auf „Heute“ und Detailseiten |
 
 ## 10. Bewusst nicht in Version 1
@@ -129,3 +139,4 @@ Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
 - Archiv „Gesehen/Abgebrochen“ mit Bewertungen (kann später helfen, Claudes Tipps zu verbessern)
 - Import aus Trakt oder TV Time
 - Trailer und große Hintergrundbilder
+- YouTube-Kanäle abonnieren bzw. verfolgen
