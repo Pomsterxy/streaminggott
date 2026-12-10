@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Streaminggott">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>Streaminggott Entwurf</title>
+<meta name="claude:search" content="Klickbarer Entwurf einer dunklen iPhone-Web-App für den Fernsehabend: neue Folgen eigener Serien, Highlights im linearen TV und Tipps nach eigenen Interessen, Listen, Kalender und Suche. Interessen-Profil mit Genres, Themen und No-Gos, ähnliche Titel und YouTube-Videos zu Themen. Große Poster und Karussells im Stil der Apple TV App; Serien-Tracker und Watchlist mit Beispieldaten.">
+<style>
+/* VOICE everyday, abends auf dem Sofa: ruhig, dunkel, große Bilder
+   IDEA ein Programmheft für den eigenen Abend, gebaut wie eine Apple-TV-App
+   PICTURE Karussell „Neue Folgen“ mit großen Szenenbildern oben auf „Heute“
+   COLOUR fast schwarz, Grautöne für Flächen, ein klares iOS-Blau als Akzent; Dienste als farbige Punkte
+   TYPE Systemschrift (SF Pro auf dem iPhone), große fette Titel, ruhiger Fließtext
+   LAYOUT Handy: volle Fläche mit Tab-Leiste; Desktop: das Handy mittig als Gerät */
+:root{color-scheme:dark;--bg:#000;--s1:#111113;--s2:#1c1c1f;--s3:#2c2c31;--ink:#f5f5f7;--mut:#9a9aa1;--line:#2a2a2e;--acc:#0a84ff;--acc2:#5eb0ff;--warn:#ff9f0a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#08080a;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.app{position:relative;height:100%;max-width:430px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:600px) and (min-height:700px){body{display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#1b1d24,#050506 70%)}.app{width:400px;height:min(860px,calc(100% - 40px));border-radius:46px;border:11px solid #1d1d20;box-shadow:0 0 0 1px #333}}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 24px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:8px 18px 12px}
+.hd h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.hd p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.ib{width:40px;height:40px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:none}
+.ib svg{width:21px;height:21px}
+.note{color:var(--mut);font-size:13px;padding:6px 18px}
+h2{font-size:22px;letter-spacing:-.01em;margin:0;font-weight:700}
+.sec{margin-top:22px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;padding:0 18px 10px;gap:10px}
+.sh small{color:var(--mut);font-size:14px}
+.arr{display:none;gap:6px}
+@media(hover:hover){.arr{display:flex}}
+.arr button{width:30px;height:30px;border-radius:50%;background:var(--s2);font-size:17px;line-height:30px}
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 18px;scroll-padding:0 18px;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.car>*{scroll-snap-align:start;flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;background:var(--s2);font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:#000;font-weight:600}
+.seg{display:flex;background:var(--s2);border-radius:10px;padding:3px;margin:0 18px}
+.seg button{flex:1;height:34px;border-radius:8px;font-size:14px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--s3);font-weight:600}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 36px);margin:16px 18px 0;height:54px;border-radius:14px;background:var(--acc);font-weight:700;font-size:17px}
+.big svg{width:22px;height:22px}
+.wide{width:290px}
+.art{position:relative;border-radius:12px;overflow:hidden;background:var(--s2);aspect-ratio:16/9}
+.art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.badge{position:absolute;top:8px;left:8px;background:var(--acc);font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
+.svc{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap}
+.svc i{width:9px;height:9px;border-radius:50%;flex:none}
+.ct{font-weight:650;font-size:16px;margin-top:8px;line-height:1.25}
+.cs{color:var(--mut);font-size:14px;margin-top:1px}
+.tv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 18px;border-top:1px solid var(--line);width:100%;text-align:left}
+.tv:first-child{border-top:0}
+.tm{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
+.tv .ch{font-size:13px;color:var(--mut);white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:650;color:var(--acc2);margin-top:2px}
+.tag.w{color:var(--warn)}
+.pt{display:block;width:54px;aspect-ratio:2/3;border-radius:7px;overflow:hidden;flex:none;position:relative;background:var(--s2)}
+.pt svg{width:100%;height:100%;display:block}
+.tip{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;margin:0 18px 12px;padding:12px;border-radius:16px;background:var(--s1);text-align:left}
+.tip .pt{width:64px}
+.tip .why{font-size:14px;color:#d4d4d8;margin-top:6px}
+.tip .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sm{height:34px;padding:0 12px;border-radius:17px;background:var(--s2);font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sm svg{width:17px;height:17px}
+.sm[aria-pressed=true]{background:var(--ink);color:#000}
+.sm.p{background:var(--acc);font-weight:600}
+.row2{display:flex;gap:10px;padding:0 18px}
+.row2 .sm{flex:1;justify-content:center;height:44px;border-radius:12px}
+.card{margin:0 18px;padding:16px;border-radius:16px;background:var(--s1)}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:#d4d4d8;font-size:15px}
+.li{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 18px;width:100%;text-align:left}
+.bar{height:5px;border-radius:3px;background:var(--s3);margin-top:8px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--ink);border-radius:3px}
+.ck{width:44px;height:44px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:none}
+.ck svg{width:22px;height:22px}
+.ck.on{background:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;padding:0 18px}
+.gp{text-align:left;position:relative;align-self:start}
+.gp .pt{width:100%;border-radius:10px}
+.gp .ct{font-size:14px;margin-top:6px}
+.gp .fl{position:absolute;left:6px;right:6px;top:6px;font-size:11px;font-weight:700;background:rgba(0,0,0,.72);padding:3px 6px;border-radius:5px;text-align:center}
+.dl{padding:0 18px}
+.day{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.day:first-child{border-top:0}
+.dn{font-weight:800;font-size:20px;line-height:1.1}
+.dn small{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+.ev{display:block;width:100%;text-align:left;padding:2px 0 8px}
+.ev .cs{font-size:13px}
+.empty{color:var(--mut);font-size:14px;padding-top:4px}
+.tabs{display:flex;justify-content:space-around;padding:6px 4px calc(env(safe-area-inset-bottom,0px) + 6px);background:rgba(18,18,20,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);padding:4px 0;min-height:48px}
+.tabs svg{width:25px;height:25px}
+.tabs button[aria-current=page]{color:var(--ink)}
+.sheet{position:absolute;inset:0;background:var(--bg);z-index:5;overflow-y:auto;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);scrollbar-width:none}
+.sheet.open{transform:none}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+.close{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);margin:12px 14px -52px auto;display:grid;z-index:3;background:rgba(40,40,44,.85)}
+.hero{position:relative;height:260px;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,var(--bg))}
+.dh{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;padding:0 18px;margin-top:-80px;position:relative;z-index:1;align-items:end}
+.dh .pt{width:96px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.dh h1{margin:0;font-size:26px;line-height:1.1;letter-spacing:-.02em}
+.desc{padding:14px 18px 0;color:#d4d4d8;font-size:15px}
+.wh{display:flex;flex-direction:column;gap:8px;padding:0 18px}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--s1)}
+.wr.off{opacity:.55}
+.pill{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--s3);white-space:nowrap}
+.pill.on{background:var(--ink);color:#000}
+.ep{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 18px}
+.ep .art{border-radius:8px}
+.ep .art.sp svg,.ep .sp{filter:blur(9px)}
+.ep .art.sp:after{content:"Spoiler · tippen";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.25)}
+.ep .t{font-size:15px;font-weight:600}
+.ep .t.sp{filter:blur(5px)}
+.srch{margin:0 18px;display:flex;align-items:center;gap:8px;height:44px;border-radius:12px;background:var(--s2);padding:0 12px}
+.srch input{flex:1;background:none;border:0;font-size:16px;outline:none;height:100%}
+.srch svg{width:18px;height:18px;color:var(--mut)}
+.set{display:flex;flex-direction:column;border-radius:14px;background:var(--s1);margin:0 18px;overflow:hidden}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);min-height:52px}
+.sr:first-child{border-top:0}
+.sr input[type=number]{width:84px;height:36px;border-radius:8px;border:1px solid var(--s3);background:var(--s2);padding:0 8px;font-size:16px;text-align:right}
+.sw{position:relative;width:51px;height:31px;border-radius:16px;background:var(--s3);transition:background .2s;flex:none}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked=true]{background:#30d158}
+.sw[aria-checked=true]:after{transform:translateX(20px)}
+textarea{width:100%;min-height:96px;border-radius:12px;border:1px solid var(--s3);background:var(--s1);padding:12px;font-size:16px;resize:vertical}
+.qs{position:absolute;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}
+.qs .scr{padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+.qs .gp .st{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);border:2px solid #fff}
+.qs .gp .st svg{width:16px;height:16px}
+.qs .gp[data-s=watching] .st{background:var(--acc);border-color:var(--acc)}
+.qs .gp[data-s=watch] .st{background:#fff;color:#000}
+.qs .foot{padding:12px 18px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--line);display:flex;gap:10px}
+.qs .foot .sm{flex:1;justify-content:center;height:50px;border-radius:14px;font-size:16px}
+.modal{position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.6);display:grid;place-items:end center;padding:12px}
+.mbox{width:100%;background:var(--s1);border-radius:22px;padding:20px;max-height:92%;overflow:auto}
+.mbox .art{border-radius:14px}
+.mbox h2{margin-top:14px;font-size:24px}
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:#000;font-size:14px;font-weight:600;padding:10px 16px;border-radius:20px;z-index:9;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.pc{width:124px;text-align:left}
+.pc .pt{width:124px;border-radius:10px}
+.pc .ct{font-size:14px;margin-top:6px}
+.pg{margin-top:12px}
+.pg .chips{flex-wrap:wrap;overflow:visible}
+.chip.no[aria-pressed=true]{background:#ff453a;color:#fff}
+.li.yl{grid-template-columns:128px minmax(0,1fr)}
+.foot-n{color:var(--mut);font-size:13px;padding:22px 18px 6px;text-align:center}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <main class="scr" id="main"><p class="note">Entwurf wird geladen …</p></main>
+  <nav class="tabs" id="tabs" aria-label="Bereiche"></nav>
+  <section class="sheet" id="sheet" aria-modal="true" role="dialog"></section>
+  <div id="layer"></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<script>
+{
+/* ---------- Helfer ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5;
+const today=new Date();today.setHours(0,0,0,0);
+const dd=n=>new Date(today.getTime()+n*DAY);
+const ad=(y,m,d)=>Math.round((new Date(y,m-1,d)-today)/DAY);
+const nextDow=w=>{const n=(w-today.getDay()+7)%7;return n};
+const dayDiff=dt=>Math.round((dt-today)/DAY);
+const fD=dt=>dt.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'});
+const fL=dt=>dt.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+const rel=dt=>{const n=dayDiff(dt);return n===0?'heute':n===-1?'gestern':n===1?'morgen':n<0?`vor ${-n} Tagen`:n<7?dt.toLocaleDateString('de-DE',{weekday:'long'}):fD(dt)};
+const eur=v=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const I={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+ list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 2 2v4h5.5a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.2 20H7"/></svg>',
+ down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 13V4H4v9zM7 13l4 8a2 2 0 0 0 2-2v-4h5.5a2 2 0 0 0 2-2.3l-1.3-7A2 2 0 0 0 17.2 4H7"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+ send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ dice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>'
+};
+
+/* ---------- Beispieldaten ---------- */
+const S={
+ prime:{n:'Prime Video',c:'#1aa3e8',abo:1,price:8.99},
+ disney:{n:'Disney+',c:'#4f6bff',abo:1,price:9.99},
+ apple:{n:'Apple TV+',c:'#e5e5ea',abo:1,price:9.99},
+ rtl:{n:'RTL+',c:'#ff453a',abo:1,price:6.99},
+ joyn:{n:'Joyn',c:'#ffd60a',abo:1,price:6.99},
+ yt:{n:'YouTube',c:'#ff2d2d',free:1},
+ ard:{n:'ARD Mediathek',c:'#5b9bff',free:1},
+ zdf:{n:'ZDF Mediathek',c:'#ff9f0a',free:1},
+ arte:{n:'arte',c:'#ff6b3d',free:1},
+ netflix:{n:'Netflix',c:'#e50914'},
+ wow:{n:'WOW',c:'#bf5af2'}
+};
+const CH={sixx:'sixx',rtl2:'RTLZWEI',sat1:'SAT.1',ard:'Das Erste',zdf:'ZDF',p7:'ProSieben',vox:'VOX',arte:'arte',k1:'kabel eins',rtl:'RTL'};
+const EPN=['Ankunft','Der zweite Blick','Nachtschicht','Spuren im Schnee','Das Angebot','Gegenwind','Funkloch','Alte Rechnungen','Wendepunkt','Ebbe','Die Liste','Finale','Stille Post','Unter Wasser'];
+const season=(n,count,first,step,seen)=>({n,eps:Array.from({length:count},(_,i)=>({n:i+1,t:EPN[(i+n*5)%EPN.length],date:dd(first+i*step),seen:i<seen}))});
+const T=[
+ {id:'vdn',t:'Die Vermessung der Nacht',k:'Serie',g:'Sci-Fi',mood:['spannend','anspruchsvoll'],min:52,svc:['apple'],y:2025,pal:['#1b2a6b','#05060f'],m:'moon',list:'watching',desc:'Eine Astronomin entdeckt, dass ein Stern über den Alpen jede Nacht ein paar Sekunden zu spät aufgeht. Ihre Messungen ziehen sie in eine Verschwörung, die bis in die Raumfahrtbehörde reicht.',seasons:[season(1,8,-400,7,8),season(2,10,-29,7,4)]},
+ {id:'hafen',t:'Hafenlichter',k:'Serie',g:'Krimi',mood:['spannend','entspannt'],min:45,svc:['zdf'],y:2026,pal:['#0e4c5a','#041a20'],m:'waves',list:'watching',desc:'Kommissarin Jule Brandt ermittelt im Hamburger Hafen zwischen Containerterminal und Fischmarkt. Jede Folge ein Fall, im Hintergrund ein alter Schmuggelring.',seasons:[season(1,6,-17,7,2)]},
+ {id:'kantine',t:'Kantine',k:'Serie',g:'Comedy',mood:['lustig','entspannt'],min:24,svc:['joyn'],y:2023,pal:['#f2a03d','#6b2c0b'],m:'sun',list:'watching',desc:'Die Belegschaft einer Behördenkantine kämpft gegen Sparpläne, vegane Wochen und den neuen Kaffeeautomaten.',seasons:[season(1,10,-800,7,10),season(2,10,-430,7,10),season(3,10,-51,7,7)]},
+ {id:'weber',t:'Das Erbe der Weber',k:'Serie',g:'Drama',mood:['anspruchsvoll'],min:48,svc:['rtl'],y:2026,pal:['#6b1d2a','#140507'],m:'bars',list:'watching',desc:'Nach dem Tod des Patriarchen streiten drei Geschwister um eine Textilfabrik im Erzgebirge und um die Wahrheit über das Jahr 1989.',seasons:[season(1,8,-35,7,4)]},
+ {id:'stern',t:'Sternwarte',k:'Doku',g:'Doku',mood:['entspannt','anspruchsvoll'],min:43,svc:['arte'],y:2026,pal:['#2b1b5a','#07040f'],m:'rings',list:'watching',desc:'Eine Doku-Reihe über die großen Observatorien der Welt, von La Palma bis zur Atacama-Wüste.',seasons:[season(1,8,-32,7,4)]},
+ {id:'wolf',t:'Graue Wölfe',k:'Serie',g:'Thriller',mood:['spannend'],min:58,svc:['prime'],y:2024,pal:['#4a5560','#0b0e11'],m:'mount',list:'done',desc:'Eine Bergwacht in Tirol, ein verschwundener Bergführer und ein Dorf, das schweigt.',seasons:[season(1,8,-700,7,8),season(2,8,-330,7,8),season(3,8,38,0,0)]},
+ {id:'funk',t:'Funkstille',k:'Serie',g:'Mystery',mood:['spannend','gruselig'],min:41,svc:['disney'],y:2026,pal:['#15524a','#020a09'],m:'grid',list:'watch',desc:'In einer Kleinstadt fällt für 72 Stunden jedes Netz aus. Als es zurückkommt, fehlt ein Mensch.',seasons:[season(1,8,-2,0,0)],neu:'Neu auf Disney+ seit 2 Tagen'},
+ {id:'atlas',t:'Atlas der Stille',k:'Film',g:'Drama',mood:['anspruchsvoll','entspannt'],min:118,svc:['disney'],y:2025,pal:['#c9b38a','#3b2f1e'],m:'mount',list:'watch',desc:'Ein Kartograf wandert für ein letztes Projekt allein durch Island und trifft auf eine Tochter, die er nie kennengelernt hat.'},
+ {id:'polar',t:'Polarnacht',k:'Film',g:'Thriller',mood:['spannend','gruselig'],min:104,svc:['netflix'],y:2024,pal:['#7fb3d5','#0a1622'],m:'moon',list:'watch',desc:'Eine Forschungsstation auf Spitzbergen, drei Monate Dunkelheit und ein Funkspruch, der nicht von dieser Welt zu sein scheint.'},
+ {id:'tage',t:'Unter Tage',k:'Doku',g:'Doku',mood:['spannend','anspruchsvoll'],min:89,svc:['zdf'],y:2026,pal:['#4d3a2a','#0d0906'],m:'grid',list:'watch',desc:'Die letzten Bergleute Europas und die Frage, was nach der Kohle kommt.'},
+ {id:'wild',t:'Wildwechsel',k:'Serie',g:'Comedy',mood:['lustig'],min:28,svc:['wow'],y:2025,pal:['#5f8f3a','#13200b'],m:'leaf',list:'watch',desc:'Ein Großstadt-Tierarzt übernimmt eine Praxis in der Uckermark.',seasons:[season(1,8,-200,7,0)]},
+ {id:'flucht',t:'Kleine Fluchten',k:'Film',g:'Comedy',mood:['lustig','entspannt'],min:96,svc:['prime'],y:2023,pal:['#f06d5b','#3a0f12'],m:'sun',desc:'Zwei Rentnerinnen leihen sich ohne zu fragen ein Wohnmobil und fahren bis ans Mittelmeer.'},
+ {id:'elf',t:'Elf Minuten',k:'Serie',g:'Thriller',mood:['spannend'],min:35,svc:['apple'],y:2026,pal:['#b0202a','#120203'],m:'rings',desc:'Jede Folge erzählt dieselben elf Minuten eines Banküberfalls aus einer anderen Sicht.',seasons:[season(1,6,-60,7,0)]},
+ {id:'moor',t:'Das Moor',k:'Serie',g:'Mystery',mood:['gruselig','spannend'],min:50,svc:['rtl'],y:2025,pal:['#3b4a2a','#070a04'],m:'leaf',desc:'In einem Dorf am Teufelsmoor tauchen nach 40 Jahren Fundstücke einer verschwundenen Schulklasse auf.',seasons:[season(1,6,-150,7,0)]},
+ {id:'licht',t:'Lichtjahre',k:'Film',g:'Sci-Fi',mood:['anspruchsvoll','spannend'],min:109,svc:['disney'],y:2026,pal:['#3a2d8f','#08061c'],m:'rings',desc:'Eine Mission zum Saturnmond Enceladus, erzählt aus Sicht der Bodenstation in Darmstadt.'},
+ {id:'salz',t:'Salz und Eisen',k:'Film',g:'Drama',mood:['anspruchsvoll'],min:132,svc:['prime','ard'],y:2022,pal:['#8a6a4a','#1a120b'],m:'bars',desc:'Ein Familienepos über drei Generationen in einer Salzsiederei an der Saale.'},
+ {id:'koch',t:'Drei Gänge, ein Ziel',k:'Show',g:'Show',mood:['lustig','entspannt'],min:120,svc:['rtl'],y:2026,pal:['#e0583a','#2a0c06'],m:'sun',desc:'Vier Hobbyköchinnen und -köche, ein Menü, eine Stadt pro Woche.'},
+ {id:'villa',t:'Villa der Versuchung',k:'Show',g:'Reality',mood:['trashig','lustig'],min:45,svc:['rtl'],y:2026,pal:['#ff4f9a','#2a0516'],m:'sun',desc:'Zwölf Singles, eine Villa auf Mallorca und jede Woche taucht ein neuer Ex auf. Neue Folgen jeden Tag.',seasons:[season(1,20,-500,1,20),season(2,20,-140,1,20),season(3,20,-13,1,11)]},
+ {id:'buessen',t:'Das große Promi-Büßen',k:'Show',g:'Reality',mood:['trashig','lustig'],min:90,svc:['joyn'],y:2026,pal:['#d4202c','#1a0204'],m:'grid',list:'watching',real:1,desc:'Prominente müssen im Büßer-Camp für ihre Skandale Buße tun, moderiert von Olivia Jones. Staffel 5: neue Folgen montags auf Joyn, im Free-TV dienstags um 22:10 auf SAT.1.',seasons:[season(5,10,ad(2026,10,26),7,6)]},
+ {id:'tempt',t:'Temptation Island VIP',k:'Show',g:'Reality',mood:['trashig','spannend'],min:60,svc:['rtl'],y:2026,pal:['#14b8a6','#03201c'],m:'waves',list:'watching',real:1,desc:'Promi-Paare stellen ihre Beziehung auf die Probe: getrennt voneinander und umgeben von Singles. Moderation: Janin Ullmann. Staffel 7: neue Folgen montags auf RTL+.',seasons:[season(7,10,ad(2026,10,12),7,8)]},
+ {id:'forst',t:'Forsthaus Rampensau Germany',k:'Show',g:'Reality',mood:['trashig','lustig'],min:45,svc:['joyn'],y:2026,pal:['#4f7a2a','#0c1505'],m:'mount',list:'watching',real:1,desc:'Reality-Wettkampf in einem abgelegenen Forsthaus. Die neue Staffel läuft vorab bei Joyn+, ab 1. Januar 2027 kostenlos bei Joyn und auf sixx.',seasons:[season(4,8,ad(2026,11,27),7,1)]},
+ {id:'verwandt',t:'Prominent verwandt',k:'Show',g:'Reality',mood:['trashig'],min:60,svc:['rtl'],y:2026,pal:['#8b5cf6','#13072a'],m:'rings',list:'watch',real:1,desc:'Ableger von „Prominent getrennt“: Prominente treten zusammen mit ihren Eltern oder Kindern an und kämpfen um ein Preisgeld.'},
+ {id:'weg',t:'Weg nach Wanaka',k:'Show',g:'Reality',mood:['trashig','entspannt'],min:45,svc:['rtl'],y:2026,pal:['#ff8a3d','#2a1005'],m:'mount',list:'watch',desc:'Eine Familie aus dem Ruhrpott wandert nach Neuseeland aus, mit Camper, drei Hunden und null Englisch.',seasons:[season(1,10,-60,7,0)]},
+ {id:'insel',t:'Insel der Exen',k:'Show',g:'Reality',mood:['trashig'],min:50,svc:['joyn'],y:2026,pal:['#00c2c7','#02181a'],m:'waves',desc:'Ehemalige Paare treffen auf einer Insel in Thailand aufeinander. Wer findet wieder zusammen?',seasons:[season(1,12,-30,2,0)]},
+ {id:'promi',t:'Promi-Container',k:'Show',g:'Reality',mood:['trashig','lustig'],min:90,svc:['joyn'],y:2026,pal:['#ffcc00','#2a2000'],m:'grid',desc:'Zwölf mehr oder weniger Prominente, ein Container, 24 Stunden Kameras. Jeden Abend live.'},
+ {id:'wohn',t:'Die Wohnwagen-WG',k:'Show',g:'Reality',mood:['trashig','entspannt'],min:60,svc:['rtl'],y:2025,pal:['#7ad151','#0f2205'],m:'leaf',desc:'Vier Dauercamper, ein Campingplatz an der Ostsee und sehr viele Meinungen zum Grillen.'},
+ {id:'brand',t:'Der Fall Brandner',k:'Film',g:'Krimi',mood:['spannend'],min:90,svc:['ard'],y:2026,pal:['#2d3b55','#06080d'],m:'waves',desc:'Ein Fernsehkrimi: Ein Bürgermeister verschwindet am Abend vor der Wahl.'}
+];
+const byId=Object.fromEntries(T.map(t=>[t.id,t]));
+const TP={vdn:['Weltraum','Wissenschaft'],hafen:['Küste & Meer'],kantine:['Arbeitswelt'],weber:['Geschichte','Familie'],stern:['Weltraum','Wissenschaft'],wolf:['Berge'],funk:['Technik'],atlas:['Natur','Reisen','Familie'],polar:['Natur','Wissenschaft'],tage:['Geschichte','Technik','Arbeitswelt'],wild:['Natur'],flucht:['Reisen'],elf:['True Crime'],moor:['Geschichte','Natur'],licht:['Weltraum','Wissenschaft'],salz:['Geschichte','Familie'],koch:['Kochen'],villa:['Dating-Shows'],weg:['Auswanderer','Doku-Soaps'],insel:['Dating-Shows'],promi:['Promi-Shows'],buessen:['Promi-Shows','Reality-Wettkämpfe'],tempt:['Dating-Shows','Promi-Shows'],forst:['Reality-Wettkämpfe'],verwandt:['Promi-Shows','Familie'],wohn:['Doku-Soaps'],brand:['True Crime']};
+const SIM={vdn:['licht','elf','stern'],hafen:['brand','elf','moor'],kantine:['flucht','wild'],weber:['salz','moor','tage'],stern:['licht','tage','vdn'],funk:['moor','elf','polar'],atlas:['flucht','salz'],polar:['licht','moor','funk'],tage:['salz','stern'],villa:['insel','promi','wohn'],buessen:['promi','forst','wohn'],tempt:['insel','villa','verwandt'],forst:['wohn','buessen','promi'],verwandt:['tempt','villa','promi'],weg:['wohn','flucht','insel']};
+T.forEach(t=>{t.tp=TP[t.id]||[];t.sim=SIM[t.id]||[]});
+const TV=[
+ {time:'20:15',ch:'ard',id:'brand',info:'Fernsehfilm · 90 Min',after:'ard'},
+ {time:'20:15',ch:'zdf',id:'hafen',info:'Folge 3 · 45 Min',after:'zdf'},
+ {time:'20:15',ch:'p7',id:'polar',info:'Spielfilm · 104 Min'},
+ {time:'20:15',ch:'vox',id:'koch',info:'Show · 120 Min',after:'rtl'},
+ {time:'20:15',ch:'k1',id:'salz',info:'Spielfilm · 132 Min'},
+ {time:'20:15',ch:'rtl2',id:'wohn',info:'Doku-Soap · 60 Min',after:'rtl'},
+ {time:'22:15',ch:'sat1',id:'promi',info:'Live · 90 Min',after:'joyn'},
+ {time:'21:45',ch:'arte',id:'stern',info:'Folge 4 · 43 Min',after:'arte'}
+];
+const YT=[
+ {id:'yt1',t:'Warum Leuchttürme verstummen',chan:'Küstenkunde',min:38,g:'Doku',mood:['entspannt','anspruchsvoll'],tp:['Küste & Meer','Technik'],pal:['#2f6f8f','#071820'],m:'waves'},
+ {id:'yt2',t:'Die verrückteste Baustelle Europas',chan:'Bauzeit',min:27,g:'Doku',mood:['spannend'],tp:['Technik','Arbeitswelt'],pal:['#c28a2c','#2a1a05'],m:'bars'},
+ {id:'yt4',t:'Saturn in 4K: Was Cassini gesehen hat',chan:'Orbit',min:22,g:'Doku',mood:['entspannt'],tp:['Weltraum','Wissenschaft'],pal:['#c9a86a','#1a1206'],m:'rings'},
+ {id:'yt5',t:'Die Salzstraße: 900 Jahre Handel',chan:'Zeitreise',min:31,g:'Doku',mood:['entspannt','anspruchsvoll'],tp:['Geschichte'],pal:['#9a7b54','#1c140a'],m:'mount'},
+ {id:'yt6',t:'Die 20 legendärsten Reality-TV-Momente',chan:'Trash Royal',min:24,g:'Reality',mood:['lustig','trashig'],tp:['Promi-Shows','Dating-Shows'],pal:['#ff2d8a','#200010'],m:'sun'},
+ {id:'yt3',t:'Stand-up: Bürokratie für Anfänger',chan:'Lachkeller',min:18,g:'Comedy',mood:['lustig'],tp:['Arbeitswelt'],pal:['#d6405c','#2a0710'],m:'sun'}
+];
+const LATER=[
+ {date:dd(38),id:'wolf',label:'Staffel 3 · alle Folgen',svc:'prime'},
+ {date:dd(3),label:'Sport-Großereignis: Handball-WM, Halbfinale',tv:'ZDF · 20:30',sport:1},
+ {date:dd(nextDow(2)||7),label:'Das große Promi-Büßen · neue Folge im Free-TV',tv:'SAT.1 · 22:10'},
+ {date:dd(ad(2027,1,1)),label:'Forsthaus Rampensau Germany · kostenlos',tv:'Joyn und sixx'},
+ {date:dd(30),id:'promi',label:'Neue Staffel, live',tv:'SAT.1 · 22:15'},
+ {date:dd(52),id:'licht',label:'Im Free-TV',tv:'ProSieben · 20:15'}
+];
+const USAGE={apple:3.4,rtl:7.8,joyn:9.5,disney:0,prime:0};
+const LAST={disney:'vor 5 Wochen',prime:'vor 6 Wochen'};
+
+/* ---------- Zustand (nur dieses Gerät) ---------- */
+const KEY='sg-entwurf-v4';
+let st={lists:{},seen:{},abo:{},price:{},int:{g:['Reality','Krimi','Doku'],m:['trashig','spannend'],tp:['Dating-Shows','Promi-Shows','Reality-Wettkämpfe','Doku-Soaps'],no:['Kochshows']},spoiler:true,qs:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+T.forEach(t=>{if(st.lists[t.id]!==undefined)t.list=st.lists[t.id];(t.seasons||[]).forEach(s=>s.eps.forEach(e=>{const k=t.id+'-'+s.n+'-'+e.n;if(st.seen[k]!==undefined)e.seen=st.seen[k]}))});
+const isAbo=k=>S[k]&&(st.abo[k]!==undefined?st.abo[k]:!!S[k].abo);
+const own=k=>isAbo(k)||(S[k]&&S[k].free);
+const price=k=>st.price[k]!==undefined?st.price[k]:(S[k].price||0);
+const setList=(id,l)=>{byId[id].list=l;st.lists[id]=l;save()};
+const setSeen=(t,s,e,v)=>{e.seen=v;st.seen[t.id+'-'+s.n+'-'+e.n]=v;save()};
+
+/* ---------- Bilder (generiert) ---------- */
+let gid=0;
+const rng=seed=>{let s=0;for(const c of seed)s=(s*31+c.charCodeAt(0))%2147483647;s=s||7;return()=>(s=s*16807%2147483647)/2147483647};
+function motif(m,w,h,r){
+ const o=[];
+ if(m==='moon'){o.push(`<circle cx="${w*.7}" cy="${h*.28}" r="${w*.22}" fill="#fff" opacity=".88"/><circle cx="${w*.62}" cy="${h*.24}" r="${w*.2}" fill="#000" opacity=".18"/>`);for(let i=0;i<26;i++)o.push(`<circle cx="${r()*w}" cy="${r()*h*.6}" r="${.6+r()*1.2}" fill="#fff" opacity="${.3+r()*.6}"/>`)}
+ if(m==='waves')for(let i=0;i<5;i++){const y=h*(.45+i*.11);o.push(`<path d="M0 ${y} Q ${w*.25} ${y-14-r()*10} ${w*.5} ${y} T ${w} ${y} V ${h} H 0Z" fill="#fff" opacity="${.05+i*.04}"/>`)}
+ if(m==='sun'){o.push(`<circle cx="${w*.5}" cy="${h*.55}" r="${w*.32}" fill="#fff" opacity=".22"/><circle cx="${w*.5}" cy="${h*.55}" r="${w*.2}" fill="#fff" opacity=".3"/>`);for(let i=0;i<4;i++)o.push(`<rect x="0" y="${h*(.62+i*.06)}" width="${w}" height="${h*.025}" fill="#000" opacity=".25"/>`)}
+ if(m==='bars')for(let i=0;i<9;i++){const bw=w/9,bh=h*(.2+r()*.4);o.push(`<rect x="${i*bw+1}" y="${h-bh-h*.18}" width="${bw-3}" height="${bh+h*.18}" fill="#000" opacity="${.25+r()*.25}"/><rect x="${i*bw+bw*.35}" y="${h-bh-h*.1}" width="${bw*.18}" height="${bw*.18}" fill="#ffd27a" opacity="${r()>.5?.8:0}"/>`)}
+ if(m==='rings')for(let i=1;i<6;i++)o.push(`<circle cx="${w*.5}" cy="${h*.4}" r="${i*w*.09}" fill="none" stroke="#fff" stroke-width="${i===2?3:1.2}" opacity="${.5-i*.07}"/>`);
+ if(m==='mount')for(let i=0;i<3;i++){const y=h*(.42+i*.14);let d=`M0 ${h} L0 ${y}`;for(let x=0;x<=w;x+=w/6)d+=` L${x} ${y-r()*h*.18}`;o.push(`<path d="${d} L${w} ${h}Z" fill="${i===0?'#fff':'#000'}" opacity="${i===0?.18:.22+i*.12}"/>`)}
+ if(m==='grid'){for(let i=0;i<=10;i++)o.push(`<path d="M${w*.5} ${h*.42} L${i*w/10} ${h}" stroke="#fff" opacity=".22"/>`);for(let i=1;i<7;i++){const y=h*.42+(h*.58)*Math.pow(i/6,1.8);o.push(`<path d="M0 ${y} H${w}" stroke="#fff" opacity=".18"/>`)}o.push(`<circle cx="${w*.5}" cy="${h*.42}" r="4" fill="#fff"/>`)}
+ if(m==='leaf')for(let i=0;i<7;i++)o.push(`<ellipse cx="${r()*w}" cy="${h*.35+r()*h*.5}" rx="${w*.08+r()*w*.1}" ry="${w*.03+r()*w*.04}" transform="rotate(${-40+r()*80} ${w*.5} ${h*.6})" fill="#fff" opacity="${.08+r()*.14}"/>`);
+ return o.join('');
+}
+function lines(t,max){const ws=t.split(' '),L=[];let c='';ws.forEach(w=>{if((c+' '+w).trim().length>max&&c){L.push(c);c=w}else c=(c+' '+w).trim()});L.push(c);return L}
+function poster(x){const g='p'+(gid++),[a,b]=x.pal,r=rng(x.id);const L=lines(x.t,11),y0=268-(L.length-1)*24;
+ return `<svg viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="${g}s" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient></defs><rect width="200" height="300" fill="url(#${g})"/>${motif(x.m,200,300,r)}<rect width="200" height="300" fill="url(#${g}s)"/><text x="14" y="${y0}" fill="#fff" font-family="-apple-system,system-ui,sans-serif" font-weight="800" font-size="23" letter-spacing="-.4">${L.map((l,i)=>`<tspan x="14" dy="${i?24:0}">${esc(l)}</tspan>`).join('')}</text></svg>`}
+function still(x,seed){const g='s'+(gid++),[a,b]=x.pal,r=rng(seed);let hills='';for(let i=0;i<3;i++){const y=110+i*22;let d=`M0 180 L0 ${y}`;for(let px=0;px<=320;px+=40)d+=` Q${px+20} ${y-10-r()*36} ${px+40} ${y-r()*14}`;hills+=`<path d="${d} L320 180Z" fill="#000" opacity="${.22+i*.18}"/>`}
+ return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="320" height="180" fill="url(#${g})"/>${motif(x.m,320,180,r)}<circle cx="${60+r()*200}" cy="${40+r()*40}" r="${10+r()*18}" fill="#fff" opacity=".35"/>${hills}</svg>`}
+const pt=x=>`<span class="pt">${poster(x)}</span>`;
+const svcTag=k=>`<span class="svc"><i style="background:${S[k]?S[k].c:'#888'}"></i>${esc(S[k]?S[k].n:k)}</span>`;
+const bestSvc=t=>t.svc.find(isAbo)||t.svc.find(own)||t.svc[0];
+
+/* ---------- Logik ---------- */
+const released=t=>(t.seasons||[]).flatMap(s=>s.eps.map(e=>({s,e}))).filter(x=>dayDiff(x.e.date)<=0);
+const newEps=t=>released(t).filter(x=>!x.e.seen);
+const nextUp=t=>newEps(t)[0];
+const upcoming=t=>(t.seasons||[]).flatMap(s=>s.eps.map(e=>({s,e}))).filter(x=>dayDiff(x.e.date)>0);
+let F={zeit:0,mood:'',genre:''};
+const MOODS=['trashig','lustig','spannend','entspannt','anspruchsvoll','gruselig'];
+const GENRES=['Reality','Krimi','Thriller','Sci-Fi','Drama','Comedy','Doku','Mystery'];
+const TOPICS=['Dating-Shows','Promi-Shows','Reality-Wettkämpfe','Doku-Soaps','Auswanderer','Weltraum','Wissenschaft','Geschichte','Natur','Technik','Küste & Meer','Berge','Reisen','Familie','True Crime','Arbeitswelt','Kochen'];
+const NOGOS=['Horror & Grusel','Kochshows','Überlänge (über 2 Std)','Albernes'];
+const isNo=x=>st.int.no.some(n=>n==='Horror & Grusel'?x.mood.includes('gruselig'):n==='Kochshows'?(x.tp||[]).includes('Kochen'):n==='Überlänge (über 2 Std)'?x.min>120:n==='Albernes'?x.g==='Comedy':false);
+function interest(x){let s=0;const hit=[];if(st.int.g.includes(x.g)){s+=1.5;hit.push(x.g)}x.mood.filter(m=>st.int.m.includes(m)).slice(0,1).forEach(m=>{s+=1;hit.push(m)});(x.tp||[]).filter(p=>st.int.tp.includes(p)).forEach(p=>{s+=1.5;hit.push(p)});return{s,hit}}
+const simOf=id=>T.filter(t=>t.list&&t.sim.includes(id));
+const fits=(min,g,mood)=>(!F.zeit||F.zeit===120||min<=F.zeit+10)&&(!F.genre||g===F.genre)&&(!F.mood||mood.includes(F.mood));
+function recs(opt={}){
+ const f=opt.f||F,out=[];
+ const ok=(min,g,mood)=>(!f.zeit||f.zeit===120||min<=f.zeit+10)&&(!f.genre||g===f.genre)&&(!f.mood||mood.includes(f.mood));
+ const add=o=>{if(isNo(o.x))return;const i=interest(o.x);o.score+=i.s;o.hit=i.hit;const p=out.find(q=>q.x.id===o.x.id);if(p){if(p.score>=o.score)return;out.splice(out.indexOf(p),1)}out.push(o)};
+ T.forEach(t=>{
+  if(t.list==='watching'){const n=newEps(t);if(!n.length)return;const x=n[0],k=t.svc[0];
+   add({key:t.id,x:t,min:t.min,g:t.g,mood:t.mood,where:k,score:5,sub:`S${x.s.n} · F${x.e.n} · ${t.min} Min`,why:n.length>1?`${n.length} neue Folgen warten, du bist bei S${x.s.n} F${x.e.n} stehen geblieben.`:`Neue Folge seit ${rel(x.e.date)}, genau da, wo du aufgehört hast.`})}
+  else if(t.list==='watch'){const k=t.svc.find(own);if(!k)return;
+   add({key:t.id,x:t,min:t.min,g:t.g,mood:t.mood,where:k,score:3.5+(t.neu?1:0),sub:`${t.k} · ${t.min} Min`,why:t.neu?`${t.neu}. Steht auf deiner Watchlist.`:`Liegt auf deiner Watchlist und ist ${S[k].free?'kostenlos in der Mediathek':'in deinem '+S[k].n+'-Abo'}.`})}
+  else if(!t.list){const k=t.svc.find(own);if(!k)return;const src=simOf(t.id)[0],i=interest(t);if(!src&&i.s<2)return;
+   add({key:t.id,x:t,min:t.min,g:t.g,mood:t.mood,where:k,score:1.5+(src?2:0),sub:`${t.k} · ${t.g} · ${t.min} Min`,why:src?`Ähnlich wie „${src.t}“, ${src.list==='watch'?'das du dir gemerkt hast':'das du schaust'}.`:`Neu für dich, ${S[k].free?'kostenlos':'im Abo'} bei ${S[k].n}.`})}
+ });
+ TV.forEach(v=>{const t=byId[v.id],listed=t.list==='watch';
+  add({key:'tv-'+t.id,x:t,min:t.min,g:t.g,mood:t.mood,tv:v,score:listed?4.6:1.5,sub:`${v.time} · ${CH[v.ch]} · ${t.min} Min`,why:listed?`Steht auf deiner Watchlist und läuft heute um ${v.time} kostenlos auf ${CH[v.ch]}.`:`Heute ${v.time} auf ${CH[v.ch]}${v.after?', danach auch in der Mediathek':''}.`})});
+ YT.forEach(y=>{const h=y.tp.filter(p=>st.int.tp.includes(p));if(!h.length)return;
+  add({key:y.id,x:y,min:y.min,g:y.g,mood:y.mood,where:'yt',yt:1,score:1,sub:`YouTube · ${y.chan} · ${y.min} Min`,why:`Video zu deinem Thema ${h[0]}, gefunden auf YouTube.`})});
+ out.forEach(o=>{if(f.mood&&o.mood.includes(f.mood))o.score+=2;if(f.genre&&o.g===f.genre)o.score+=2;if(f.zeit&&f.zeit<120&&o.min<=f.zeit)o.score+=1;if(f.zeit===120&&o.min>=90)o.score+=1.5;
+  const h=o.hit.filter(x=>!o.why.includes(x)).slice(0,3);if(h.length)o.why+=` Passt zu: ${h.join(', ')}.`});
+ return out.filter(o=>ok(o.min,o.g,o.mood)).sort((a,b)=>b.score-a.score);
+}
+let shift=0;
+
+/* ---------- Ansichten ---------- */
+const TABS=[['heute','Heute',I.home],['listen','Listen',I.list],['kalender','Kalender',I.cal],['fuerdich','Für dich',I.spark],['suche','Suche',I.search]];
+let tab='heute',lt='watching',sq='',sk='Alle',qsStep=0;
+function header(title,sub){return `<header class="hd"><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div><button class="ib" data-a="settings" aria-label="Einstellungen">${I.gear}</button></header>`}
+function carousel(id,title,small,items){return `<section class="sec"><div class="sh"><h2>${title}</h2><div style="display:flex;gap:10px;align-items:center">${small?`<small>${small}</small>`:''}<span class="arr"><button data-car="${id}" data-d="-1" aria-label="Zurück">‹</button><button data-car="${id}" data-d="1" aria-label="Weiter">›</button></span></div></div><div class="car" id="${id}" tabindex="0">${items}</div></section>`}
+function tipCard(o){const x=o.x;return `<article class="tip"><button data-open="${o.yt?'':x.id}" data-yt="${o.yt?x.id:''}" aria-label="${esc(x.t)} öffnen">${pt(x)}</button><div><div class="ct" style="margin-top:0">${esc(x.t)}</div><div class="cs">${esc(o.sub)}</div>${o.tv?`<span class="svc" style="margin-top:4px">${esc(CH[o.tv.ch])} · Live-TV</span>`:svcTag(o.where)}<div class="why">${esc(o.why)}</div><div class="acts"><button class="sm p" data-go="${o.key}">${I.play}${o.tv?'Erinnern':'Ansehen'}</button>${!o.yt&&!x.list?`<button class="sm" data-lst="${x.id}">${I.plus}Merken</button>`:''}</div></div></article>`}
+function chipGroup(key,arr,lab){return `<div class="pg"><div class="cs" style="padding:0 16px 6px;font-size:13px">${lab}</div><div class="chips" style="padding:0 16px">${arr.map(v=>`<button class="chip ${key==='no'?'no':''}" data-int="${key}" data-v="${esc(v)}" aria-pressed="${st.int[key].includes(v)}">${esc(v[0].toUpperCase()+v.slice(1))}</button>`).join('')}</div></div>`}
+const interestsBox=()=>`${chipGroup('g',GENRES,'Genres')}${chipGroup('m',MOODS,'Stimmungen')}${chipGroup('tp',TOPICS,'Themen')}${chipGroup('no',NOGOS,'No-Gos: werden nie vorgeschlagen')}`;
+function pcard(t,note){return `<button class="pc" data-open="${t.id}">${pt(t)}<div class="ct">${esc(t.t)}</div>${svcTag(bestSvc(t))}${note?`<div class="cs" style="font-size:12px">${esc(note)}</div>`:''}</button>`}
+function filters(){return `<div class="seg" role="group" aria-label="Verfügbare Zeit">${[[0,'Zeit egal'],[30,'30 Min'],[60,'1 Std'],[120,'2 Std+']].map(([v,l])=>`<button data-zeit="${v}" aria-pressed="${F.zeit===v}">${l}</button>`).join('')}</div><div class="chips" style="margin-top:10px" role="group" aria-label="Stimmung und Genre">${MOODS.map(m=>`<button class="chip" data-mood="${m}" aria-pressed="${F.mood===m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}<span style="width:1px;background:var(--s3);flex:none;margin:6px 2px"></span>${GENRES.map(g=>`<button class="chip" data-genre="${g}" aria-pressed="${F.genre===g}">${g}</button>`).join('')}</div>`}
+function vHeute(){
+ const nf=T.filter(t=>t.list==='watching'&&newEps(t).length&&fits(t.min,t.g,t.mood)).sort((a,b)=>interest(b).s-interest(a).s);
+ const tv=TV.filter(v=>{const t=byId[v.id];return !isNo(t)&&fits(t.min,t.g,t.mood)});
+ const r=recs(),tips=r.slice(shift%Math.max(1,r.length)).concat(r.slice(0,shift%Math.max(1,r.length))).slice(0,4);
+ const cards=nf.map(t=>{const n=newEps(t),x=n[0];return `<button class="wide" data-open="${t.id}" style="text-align:left"><div class="art">${still(t,t.id+'k')}<span class="badge">${n.length} neu</span></div><div class="ct">${esc(t.t)}</div><div class="cs">S${x.s.n} · F${x.e.n} · ${t.min} Min · ${rel(x.e.date)}</div>${svcTag(t.svc[0])}</button>`}).join('');
+ const disney=price('disney'),prime=price('prime');
+ return header('Heute',fL(today))+filters()+
+ `<button class="big" data-a="pick">${I.dice}Kann nicht entscheiden</button>`+
+ (cards?carousel('c-neu','Neue Folgen',`${nf.length} Serien`,cards):`<section class="sec"><div class="sh"><h2>Neue Folgen</h2></div><p class="note">Nichts Neues, das zu deinen Filtern passt.</p></section>`)+
+ `<section class="sec"><div class="sh"><h2>Heute im TV</h2><small>ab 20:15</small></div><div>${tv.map(v=>{const t=byId[v.id];return `<button class="tv" data-open="${t.id}"><span class="tm">${v.time}</span><span><span class="ch">${CH[v.ch]}</span><div class="ct" style="margin:0">${esc(t.t)}</div><div class="cs">${esc(v.info)} · ${t.g}</div>${t.list==='watch'?'<span class="tag w">Aus deiner Watchlist</span>':t.list==='watching'?'<span class="tag">Schaust du gerade</span>':interest(t).s>=2.5?`<span class="tag">Passt zu: ${esc(interest(t).hit.slice(0,2).join(', '))}</span>`:''}</span>${pt(t)}</button>`}).join('')||'<p class="note">Keine Sendung passt zu deinen Filtern.</p>'}</div></section>`+
+ `<section class="sec"><div class="sh"><h2>Tipps für dich</h2><small>${F.mood||F.genre||F.zeit?'gefiltert':'für heute Abend'}</small></div>${tips.map(tipCard).join('')||'<p class="note">Keine Tipps für diese Filter. Lockere einen Filter oder passe deine Interessen an.</p>'}<div class="row2"><button class="sm" data-a="more">Neu vorschlagen</button><button class="sm" data-a="fd">${I.spark}Mehr für dich</button></div></section>`+
+ `<section class="sec"><div class="sh"><h2>Abo-Check</h2><small>Dezember</small></div><div class="card"><h3>Disney+ seit 5 Wochen ungenutzt</h3><p>Auf deiner Watchlist warten aber „Funkstille“ (neu) und „Atlas der Stille“. Lohnt sich, wenn du diesen Monat reinschaust. Sonst: pausieren spart ${eur(disney)}.</p><h3 style="margin-top:14px">Prime Video: Pause bis Januar?</h3><p>„Graue Wölfe“ Staffel 3 startet am ${fD(dd(38))}. Bis dahin nutzt du Prime nicht. Pausieren spart ca. ${eur(prime)}.</p></div></section>`+
+ `<p class="foot-n">Entwurf mit Beispieldaten. Deine vier Reality-Formate sind echt (Dienste und Starttermine recherchiert, Folgentermine vereinfacht), alle anderen Titel, Sendungen und Preise sind erfunden.</p>`}
+function vListen(){
+ const seg=[['watching','Schaue ich'],['watch','Watchlist'],['neu','Neu'],['bald','Demnächst']];
+ let body='';
+ if(lt==='watching'){const L=T.filter(t=>t.list==='watching').sort((a,b)=>{const na=newEps(a),nb=newEps(b);return (nb.length?+nb[nb.length-1].e.date:0)-(na.length?+na[na.length-1].e.date:0)});body=L.map(t=>{const s=t.seasons[t.seasons.length-1],seen=s.eps.filter(e=>e.seen).length,n=nextUp(t),u=upcoming(t)[0];return `<div class="li"><button data-open="${t.id}" aria-label="${esc(t.t)}">${pt(t)}</button><button data-open="${t.id}" style="text-align:left"><div class="ct" style="margin:0">${esc(t.t)}</div><div class="cs">${n?`Weiter: S${n.s.n} F${n.e.n}${newEps(t).length>1?` · ${newEps(t).length} neu`:''}`:u?`Nächste Folge ${rel(u.e.date)}`:'Alles gesehen'}</div>${svcTag(t.svc[0])}<div class="bar"><b style="width:${Math.round(seen/s.eps.length*100)}%"></b></div><div class="cs" style="font-size:12px;margin-top:4px">Staffel ${s.n} · ${seen} von ${s.eps.length} gesehen</div></button>${n?`<button class="ck" data-seen="${t.id}" aria-label="S${n.s.n} F${n.e.n} als gesehen markieren">${I.check}</button>`:'<span></span>'}</div>`}).join('')||'<p class="note">Noch nichts. Öffne den Schnellstart in den Einstellungen.</p>'}
+ if(lt==='watch'){const L=T.filter(t=>t.list==='watch');body=`<div class="grid">${L.map(t=>{const tv=TV.find(v=>v.id===t.id),k=t.svc.find(own);return `<button class="gp" data-open="${t.id}">${`<span class="pt">${poster(t)}${tv?`<span class="fl">Heute ${tv.time} · ${CH[tv.ch]}</span>`:t.neu?'<span class="fl">Neu verfügbar</span>':''}</span>`}<div class="ct">${esc(t.t)}</div>${svcTag(k||t.svc[0])}</button>`}).join('')}</div>`}
+ if(lt==='neu'){const items=[];T.filter(t=>t.list==='watching'||t.list==='watch').forEach(t=>{released(t).filter(x=>dayDiff(x.e.date)>=-7&&!x.e.seen).forEach(x=>items.push({d:x.e.date,t,l:`S${x.s.n} · F${x.e.n} · ${S[t.svc[0]].n}`}));if(t.neu&&!t.seasons)items.push({d:dd(-2),t,l:t.neu})});
+  const seenFunk=new Set();items.sort((a,b)=>b.d-a.d);body=`<div class="dl">${items.filter(i=>{if(i.t.list==='watch'){if(seenFunk.has(i.t.id))return false;seenFunk.add(i.t.id);i.l=i.t.neu||i.l}return true}).map(i=>`<button class="day" data-open="${i.t.id}" style="width:100%;text-align:left;background:none"><div class="dn">${i.d.getDate()}.<small>${i.d.toLocaleDateString('de-DE',{weekday:'short'})}</small></div><div><div class="ct" style="margin:0">${esc(i.t.t)}</div><div class="cs">${esc(i.l)}</div></div></button>`).join('')}</div>`}
+ if(lt==='bald'){const items=[];T.filter(t=>t.list).forEach(t=>{const u=upcoming(t);if(u.length){const x=u[0];items.push({d:x.e.date,t:t.t,id:t.id,l:x.s.eps.every(e=>+e.date===+x.s.eps[0].date)?`Staffel ${x.s.n} · alle Folgen · ${S[t.svc[0]].n}`:`S${x.s.n} · F${x.e.n} · ${S[t.svc[0]].n}`})}});LATER.filter(l=>!l.id).forEach(l=>items.push({d:l.date,t:l.label,l:l.tv}));LATER.filter(l=>l.id&&!byId[l.id].seasons).forEach(l=>items.push({d:l.date,t:byId[l.id].t,id:l.id,l:`${l.label} · ${l.tv}`}));items.sort((a,b)=>a.d-b.d);
+  body=`<div class="dl">${items.map(i=>`<button class="day" ${i.id?`data-open="${i.id}"`:''} style="width:100%;text-align:left;background:none"><div class="dn">${i.d.getDate()}.${i.d.getMonth()+1}.<small>${dayDiff(i.d)<7?rel(i.d):'in '+dayDiff(i.d)+' Tagen'}</small></div><div><div class="ct" style="margin:0">${esc(i.t)}</div><div class="cs">${esc(i.l)}</div></div></button>`).join('')}</div>`}
+ return header('Listen','Wird jede Nacht automatisch aktualisiert')+`<div class="seg" role="group" aria-label="Liste">${seg.map(([k,l])=>`<button data-lt="${k}" aria-pressed="${lt===k}">${l}</button>`).join('')}</div><div style="margin-top:14px">${body}</div>`}
+function vKalender(){
+ const days=[];for(let i=0;i<7;i++){const d=dd(i),ev=[];
+  T.filter(t=>t.list&&t.list!=='').forEach(t=>(t.seasons||[]).forEach(s=>s.eps.forEach(e=>{if(dayDiff(e.date)===i)ev.push({id:t.id,t:t.t,l:`S${s.n} · F${e.n} · ${S[t.svc[0]].n}`})})));
+  if(i===0)TV.forEach(v=>{const t=byId[v.id];if(t.list==='watch'||t.list==='watching')ev.push({id:t.id,t:t.t,l:`${v.time} · ${CH[v.ch]} · Live-TV`})});
+  LATER.forEach(l=>{if(dayDiff(l.date)===i)ev.push({id:l.id,t:l.label,l:l.tv})});
+  if(i===2)ev.push({id:'stern',t:'Sternwarte',l:'21:45 · arte · Live-TV'});
+  days.push({d,ev})}
+ return header('Kalender','Die nächsten 7 Tage')+`<div class="row2"><button class="sm p" data-a="ical">${I.cal}Im iPhone-Kalender abonnieren</button></div><div class="dl" style="margin-top:10px">${days.map(({d,ev})=>`<div class="day"><div class="dn">${d.getDate()}.<small>${dayDiff(d)===0?'Heute':d.toLocaleDateString('de-DE',{weekday:'short'})}</small></div><div>${ev.map(e=>`<button class="ev" ${e.id?`data-open="${e.id}"`:''}><div class="ct" style="margin:0;font-size:15px">${esc(e.t)}</div><div class="cs">${esc(e.l)}</div></button>`).join('')||'<div class="empty">Nichts Neues</div>'}</div></div>`).join('')}</div><p class="note" style="margin-top:8px">Weiter voraus: „Graue Wölfe“ Staffel 3 am ${fD(dd(38))} (Liste Demnächst).</p>`}
+function vFuerDich(){
+ const src=T.filter(t=>(t.list==='watching'||t.list==='watch')&&t.sim.length).slice(0,4);
+ const because=src.map(s=>{const items=s.sim.map(id=>byId[id]).filter(t=>t&&!isNo(t)&&t.list!=='watching');return items.length?carousel('c-'+s.id,`Weil du „${esc(s.t)}“ ${s.list==='watch'?'gemerkt hast':'schaust'}`,'',items.map(t=>pcard(t,t.list==='watch'?'Schon gemerkt':'')).join('')):''}).join('');
+ const fresh=T.filter(t=>!t.list&&!isNo(t)&&t.svc.some(own)).map(t=>({t,i:interest(t)})).filter(o=>o.i.s>=1.5).sort((a,b)=>b.i.s-a.i.s);
+ const yts=YT.filter(y=>!isNo(y)).map(y=>({y,h:y.tp.filter(p=>st.int.tp.includes(p))})).filter(o=>o.h.length);
+ return header('Für dich','Tipps nach deinen Interessen und Listen')+
+ `<div class="card" style="padding:14px 0 16px"><h3 style="padding:0 16px">Deine Interessen</h3><p class="cs" style="padding:0 16px;font-size:14px;margin:0">Antippen zum An- und Abwählen. Alle Tipps passen sich sofort an.</p>${interestsBox()}</div>`+
+ (fresh.length?carousel('c-fresh','Neu für dich','',fresh.map(o=>pcard(o.t,'Passt zu: '+o.i.hit.slice(0,2).join(', '))).join('')):'')+
+ because+
+ `<section class="sec"><div class="sh"><h2>YouTube zu deinen Themen</h2></div>${yts.map(o=>`<button class="li yl" data-yt="${o.y.id}"><span class="art">${still(o.y,o.y.id)}</span><span><div class="ct" style="margin:0;font-size:15px">${esc(o.y.t)}</div><div class="cs" style="font-size:13px">${esc(o.y.chan)} · ${o.y.min} Min</div><span class="tag">Thema: ${esc(o.h.join(', '))}</span></span></button>`).join('')||'<p class="note">Wähle oben Themen, dann erscheinen hier passende Videos.</p>'}<p class="note">In der fertigen App kommen die Videos aus der YouTube-Suche zu deinen Themen.</p></section>`+
+ `<p class="foot-n">Entwurf mit Beispieldaten.</p>`}
+function vSuche(){
+ const kinds=['Alle','Serie','Film','Doku','Show'];
+ return header('Suche','')+`<label class="srch">${I.search}<input id="q" type="search" placeholder="Serien, Filme, Dokus …" value="${esc(sq)}" autocomplete="off" aria-label="Suche"></label><div class="chips" style="margin-top:12px">${kinds.map(k=>`<button class="chip" data-sk="${k}" aria-pressed="${sk===k}">${k==='Alle'?'Alle':k+(k==='Serie'?'n':k==='Film'?'e':k==='Doku'?'s':'s')}</button>`).join('')}</div><div id="res" style="margin-top:12px">${resList()}</div>`}
+function resList(){const q=sq.trim().toLowerCase(),R=T.filter(t=>(sk==='Alle'||t.k===sk)&&(!q||(t.t+' '+t.g).toLowerCase().includes(q)));
+ return `${R.map(t=>`<button class="li" data-open="${t.id}"><span>${pt(t)}</span><span><div class="ct" style="margin:0">${esc(t.t)}</div><div class="cs">${t.k} · ${t.g} · ${t.y}</div>${svcTag(bestSvc(t))}</span><span class="pill ${t.list==='watching'||t.list==='watch'?'on':''}">${t.list==='watching'?'Schaue ich':t.list==='watch'?'Watchlist':t.list==='done'?'Gesehen':'+'}</span></button>`).join('')||'<p class="note">Nichts gefunden. In der fertigen App wird die ganze TMDB-Datenbank durchsucht.</p>'}`}
+function render(){
+ $('#main').innerHTML=({heute:vHeute,listen:vListen,kalender:vKalender,fuerdich:vFuerDich,suche:vSuche})[tab]();
+ $('#tabs').innerHTML=TABS.map(([k,l,ic])=>`<button data-tab="${k}" ${tab===k?'aria-current="page"':''}>${ic}${l}</button>`).join('');
+}
+
+/* ---------- Detail ---------- */
+let dSeason=null,reveal=new Set();
+function openDetail(id){const t=byId[id];if(!t)return;if(dSeason===null||dSeason.id!==id){const n=nextUp(t);dSeason={id,n:n?n.s.n:(t.seasons?t.seasons[t.seasons.length-1].n:0)}}
+ const svcs=[...t.svc].sort((a,b)=>own(b)-own(a));const tv=TV.filter(v=>v.id===id);const s=t.seasons&&t.seasons.find(x=>x.n===dSeason.n);
+ const sh=$('#sheet');
+ sh.innerHTML=`<button class="ib close" data-a="close" aria-label="Schließen">${I.x}</button><div class="hero">${still(t,t.id+'k')}</div><div class="dh">${pt(t)}<div><h1>${esc(t.t)}</h1><div class="cs">${t.k} · ${t.g} · ${t.y} · ${t.min} Min</div></div></div><p class="desc">${esc(t.desc)}</p>
+ <div class="row2" style="margin-top:14px"><button class="sm p" data-go="${t.id}">${I.play}Ansehen</button><button class="sm" data-lst="${t.id}">${t.list==='watch'?'Auf der Watchlist':t.list==='watching'?'Schaue ich':I.plus+'Watchlist'}</button></div>
+ <section class="sec"><div class="sh"><h2>Hier zu sehen</h2></div><div class="wh">${svcs.map(k=>`<div class="wr ${own(k)?'':'off'}">${svcTag(k)}<span class="pill ${own(k)?'on':''}">${isAbo(k)?'Im Abo':S[k].free?'Kostenlos':'Kein Abo'}</span></div>`).join('')}${tv.map(v=>`<div class="wr"><span class="svc"><i style="background:#fff"></i>${CH[v.ch]} · heute ${v.time}</span><span class="pill on">Live-TV</span></div>`).join('')}</div><p class="note">Später: Verfügbarkeit über TMDB, Daten von JustWatch.</p></section>
+ ${s?`<section class="sec"><div class="sh"><h2>Folgen</h2>${st.spoiler?'<small>Spoiler-Schutz an</small>':''}</div>${t.seasons.length>1?`<div class="chips" style="margin-bottom:8px">${t.seasons.map(x=>`<button class="chip" data-season="${x.n}" aria-pressed="${x.n===s.n}">Staffel ${x.n}</button>`).join('')}</div>`:''}${s.eps.map(e=>{const out=dayDiff(e.date)<=0,k=t.id+s.n+'-'+e.n,sp=st.spoiler&&!e.seen&&!reveal.has(k);return `<div class="ep"><button class="art ${out&&sp?'sp':''}" data-rev="${k}" aria-label="Bild aufdecken">${out?still(t,t.id+s.n+e.n):''}${out?'':`<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--mut)">${fD(e.date)}</span>`}</button><div><div class="t ${out&&sp?'sp':''}">${e.n}. ${esc(e.t)}</div><div class="cs">${out?(dayDiff(e.date)>=-7?'Neu · ':'')+e.date.toLocaleDateString('de-DE'):'Erscheint '+rel(e.date)}</div></div>${out?`<button class="ck ${e.seen?'on':''}" data-ep="${t.id}|${s.n}|${e.n}" aria-label="Folge ${e.n} gesehen">${I.check}</button>`:'<span></span>'}</div>`}).join('')}</section>`:''}
+ ${t.sim.length?carousel('c-sim','Ähnliche Titel','',t.sim.map(i=>byId[i]).map(x=>pcard(x,x.list==='watch'?'Schon gemerkt':x.list==='watching'?'Schaust du':'')).join('')):''}
+ <div style="height:40px"></div>`;
+ sh.classList.add('open');sh.dataset.id=id}
+const closeDetail=()=>{$('#sheet').classList.remove('open');$('#sheet').dataset.id='';dSeason=null;render()};
+
+/* ---------- Overlays ---------- */
+const layer=$('#layer');
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function pick(){const r=recs();if(!r.length){toast('Kein Titel passt zu deinen Filtern');return}const o=r[shift%Math.min(3,r.length)],x=o.x;
+ layer.innerHTML=`<div class="modal" data-a="closem"><div class="mbox" role="dialog" aria-label="Deine Wahl"><div class="cs">Deine Wahl für heute Abend</div><div class="art" style="margin-top:10px">${still(x,x.id+'k')}</div><h2>${esc(x.t)}</h2><div class="cs">${esc(o.sub)}</div><p style="color:#d4d4d8;font-size:15px">${esc(o.why)} ${F.mood?`Passt zu „${F.mood}“.`:''} ${o.min<=60?'Du bist vor 22 Uhr durch.':''}</p><div class="row2" style="padding:0;margin-top:14px"><button class="sm p" data-go="${o.key}">${I.play}Los geht's</button><button class="sm" data-a="repick">Andere Wahl</button></div></div></div>`}
+function ical(){layer.innerHTML=`<div class="modal" data-a="closem"><div class="mbox" role="dialog" aria-label="Kalender abonnieren"><h2 style="margin-top:0">Kalender abonnieren</h2><p style="color:#d4d4d8;font-size:15px">Einmal einrichten, dann stehen neue Folgen deiner Serien, TV-Termine deiner Titel und Sport-Großereignisse automatisch im Apple-Kalender. Das ersetzt die Push-Nachrichten.</p><div class="srch" style="margin:12px 0"><input readonly value="webcal://streaminggott.app/kal/beispiel.ics" aria-label="Kalender-Adresse"></div><ol style="color:#d4d4d8;font-size:15px;padding-left:20px;margin:0 0 14px"><li>Adresse kopieren</li><li>iPhone: Einstellungen › Kalender › Accounts › Account hinzufügen › Andere › Kalenderabo hinzufügen</li><li>Adresse einfügen, fertig</li></ol><div class="row2" style="padding:0"><button class="sm p" data-a="copy">Adresse kopieren</button><button class="sm" data-a="closem2">Schließen</button></div><p class="note" style="padding:8px 0 0">Beispieladresse, im Entwurf noch ohne Funktion.</p></div></div>`}
+let qsSel={};
+function quickstart(){qsStep=0;qsSel={};T.forEach(t=>{if(t.list==='watching'||t.list==='watch')qsSel[t.id]=t.list});drawQs()}
+function drawQs(){const n=Object.keys(qsSel).length;if(qsStep===0){layer.innerHTML=`<div class="qs" role="dialog" aria-label="Schnellstart"><div class="scr"><header class="hd" style="display:block"><p>Schritt 1 von 2</p><h1>Was interessiert dich?</h1><p>Daraus berechnet die App deine Tipps. Du kannst das jederzeit unter „Für dich“ ändern.</p></header>${interestsBox()}</div><div class="foot"><button class="sm" data-a="qsskip">Überspringen</button><button class="sm p" data-a="qsnext">Weiter</button></div></div>`;return}
+ layer.innerHTML=`<div class="qs" role="dialog" aria-label="Schnellstart"><div class="scr"><header class="hd" style="display:block"><p>Schritt 2 von 2</p><h1>Was schaust du?</h1><p>Einmal tippen: Schaue ich gerade. Zweimal: Merken. Dreimal: abwählen.</p></header><div class="grid" style="margin-top:8px">${T.filter(t=>t.k!=='Show'||true).map(t=>`<button class="gp" data-qs="${t.id}" data-s="${qsSel[t.id]||''}">${`<span class="pt">${poster(t)}<span class="st">${qsSel[t.id]==='watching'?I.check:qsSel[t.id]==='watch'?I.plus:''}</span></span>`}<div class="ct">${esc(t.t)}</div><div class="cs" style="font-size:12px">${qsSel[t.id]==='watching'?'Schaue ich':qsSel[t.id]==='watch'?'Merken':t.k+' · '+t.g}</div></button>`).join('')}</div><p class="note" style="margin-top:12px">In der fertigen App: aktuelle und beliebte Titel aus deinen Diensten, plus Suche.</p></div><div class="foot"><button class="sm" data-a="qsskip">Überspringen</button><button class="sm p" data-a="qsdone">Fertig${n?` (${n})`:''}</button></div></div>`}
+
+function settings(){
+ const keys=['prime','disney','apple','rtl','joyn','netflix','wow'];
+ const sum=keys.filter(isAbo).reduce((a,k)=>a+price(k),0);
+ const sh=$('#sheet');sh.dataset.id='';
+ sh.innerHTML=`<button class="ib close" data-a="close" aria-label="Schließen">${I.x}</button><div class="scr" style="overflow:visible"><header class="hd"><div><h1>Einstellungen</h1><p>Abos zusammen: ${eur(sum)} im Monat</p></div></header>
+ <section class="sec" style="margin-top:6px"><div class="sh"><h2>Deine Dienste</h2><small>Preis pro Monat</small></div><div class="set">${keys.map(k=>`<div class="sr">${svcTag(k)}<input type="number" step="0.01" min="0" inputmode="decimal" id="pr-${k}" data-price="${k}" value="${price(k).toFixed(2)}" aria-label="Preis ${S[k].n}" ${isAbo(k)?'':'disabled style="opacity:.4"'}><button class="sw" role="switch" data-abo="${k}" aria-checked="${isAbo(k)}" aria-label="${S[k].n} abonniert"></button></div>`).join('')}</div><p class="note">Kostenlos immer dabei: YouTube, ARD und ZDF Mediathek, arte. Preise sind Beispielwerte.</p></section>
+ <section class="sec"><div class="sh"><h2>Abo-Check</h2><small>letzte 30 Tage</small></div><div class="set">${keys.filter(isAbo).map(k=>`<div class="sr" style="grid-template-columns:minmax(0,1fr) auto">${svcTag(k)}<span class="cs" style="white-space:nowrap">${USAGE[k]?USAGE[k].toLocaleString('de-DE')+' Std geschaut':'ungenutzt '+(LAST[k]?'('+LAST[k]+')':'')}</span></div>`).join('')}</div></section>
+ <section class="sec"><div class="set"><div class="sr" style="grid-template-columns:minmax(0,1fr) auto"><span>Spoiler-Schutz<div class="cs" style="font-size:13px">Bilder und Titel ungesehener Folgen unscharf</div></span><button class="sw" role="switch" data-a="spoiler" aria-checked="${st.spoiler}" aria-label="Spoiler-Schutz"></button></div><button class="sr" data-a="fd" style="grid-template-columns:minmax(0,1fr) auto;text-align:left;width:100%"><span>Interessen bearbeiten</span><span class="cs">›</span></button><button class="sr" data-a="ical" style="grid-template-columns:minmax(0,1fr) auto;text-align:left;width:100%"><span>Kalender-Abo</span><span class="cs">›</span></button><button class="sr" data-a="qs" style="grid-template-columns:minmax(0,1fr) auto;text-align:left;width:100%"><span>Schnellstart erneut öffnen</span><span class="cs">›</span></button><button class="sr" data-a="reset" style="grid-template-columns:minmax(0,1fr) auto;text-align:left;width:100%;color:#ff453a"><span>Entwurf zurücksetzen</span><span></span></button></div></section>
+ <p class="foot-n">Streaminggott · Entwurf v0 · Beispieldaten</p></div>`;
+ sh.classList.add('open')}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-a]');if(!b)return;const d=b.dataset;
+ if(d.tab){tab=d.tab;shift=0;$('#main').scrollTop=0;render();return}
+ if(d.zeit!==undefined){F.zeit=+d.zeit;render();return}
+ if(d.mood){F.mood=F.mood===d.mood?'':d.mood;render();return}
+ if(d.genre){F.genre=F.genre===d.genre?'':d.genre;render();return}
+ if(d.car){const c=document.getElementById(d.car);c.scrollBy({left:+d.d*(c.clientWidth*.8),behavior:'smooth'});return}
+ if(d.lt){lt=d.lt;render();return}
+ if(d.sk){sk=d.sk;render();return}
+ if(d.yt){toast('Würde das Video in der YouTube-App öffnen');return}
+ if(d.open){layer.innerHTML='';reveal=new Set();dSeason=null;openDetail(d.open);return}
+ if(d.season){dSeason.n=+d.season;openDetail(dSeason.id);return}
+ if(d.rev){if(b.classList.contains('sp')){reveal.add(d.rev);openDetail($('#sheet').dataset.id)}return}
+ if(d.ep){const[id,sn,en]=d.ep.split('|'),t=byId[id],s=t.seasons.find(x=>x.n===+sn),ep=s.eps.find(x=>x.n===+en);setSeen(t,s,ep,!ep.seen);openDetail(id);return}
+ if(d.seen){const t=byId[d.seen],n=nextUp(t);if(n){setSeen(t,n.s,n.e,true);toast(`${t.t}: S${n.s.n} F${n.e.n} gesehen`);render()}return}
+ if(d.lst!==undefined){if(!d.lst){toast('Würde das Video in der YouTube-App öffnen');return}const t=byId[d.lst];const nx=t.list==='watch'?(t.seasons?'watching':null):t.list==='watching'?null:'watch';setList(t.id,nx);toast(nx==='watch'?'Zur Watchlist hinzugefügt':nx==='watching'?'Jetzt unter „Schaue ich“':'Aus deinen Listen entfernt');if($('#sheet').dataset.id)openDetail(t.id);else render();return}
+ if(d.go){const o=recs({f:{zeit:0,mood:'',genre:''}}).find(r=>r.key===d.go)||recs().find(r=>r.key===d.go);const t=byId[d.go];
+  if(o&&o.tv)toast(`Erinnerung um ${o.tv.time} gesetzt (Kalender)`);else if(o&&o.yt)toast('Würde das Video in der YouTube-App öffnen');else{const k=o?o.where:bestSvc(t);toast(`Würde ${S[k].n} öffnen`)}return}
+ if(d.int){const a=st.int[d.int],i=a.indexOf(d.v);if(i<0)a.push(d.v);else a.splice(i,1);save();const q=layer.querySelector('.qs .scr');if(q){const sc=q.scrollTop;drawQs();layer.querySelector('.qs .scr').scrollTop=sc}else{const m=$('#main'),sc=m.scrollTop;render();m.scrollTop=sc}return}
+ if(d.qs){const c=qsSel[d.qs];qsSel[d.qs]=!c?'watching':c==='watching'?'watch':undefined;if(!qsSel[d.qs])delete qsSel[d.qs];const sc=layer.querySelector('.scr').scrollTop;drawQs();layer.querySelector('.scr').scrollTop=sc;return}
+ const a=d.a;
+ if(a==='settings')settings();
+ else if(a==='close')closeDetail();
+ else if(a==='pick'||a==='repick'){if(a==='repick')shift++;pick()}
+ else if(a==='more'){shift++;render()}
+ else if(a==='fd'){$('#sheet').classList.remove('open');$('#sheet').dataset.id='';tab='fuerdich';$('#main').scrollTop=0;render()}
+ else if(a==='qsnext'){qsStep=1;drawQs();layer.querySelector('.scr').scrollTop=0}
+ else if(a==='ical')ical();
+ else if((a==='closem'&&e.target===b)||a==='closem2')layer.innerHTML='';
+ else if(a==='copy'){try{navigator.clipboard.writeText('webcal://streaminggott.app/kal/beispiel.ics').then(()=>toast('Adresse kopiert'),()=>toast('Kopieren nicht erlaubt'))}catch(er){toast('Kopieren nicht erlaubt')}}
+ else if(a==='spoiler'){st.spoiler=!st.spoiler;save();b.setAttribute('aria-checked',st.spoiler)}
+ else if(a==='qs'){$('#sheet').classList.remove('open');quickstart()}
+ else if(a==='qsskip'||a==='qsdone'){if(a==='qsdone'){T.forEach(t=>{const v=qsSel[t.id];if(v&&t.list!==v)setList(t.id,v);if(!v&&(t.list==='watching'||t.list==='watch'))setList(t.id,null)})}st.qs=true;save();layer.innerHTML='';tab='heute';render()}
+ else if(a==='reset'){try{localStorage.removeItem(KEY)}catch(er){}location.reload()}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.price){const v=parseFloat(t.value);if(!isNaN(v)&&v>=0){st.price[t.dataset.price]=v;save();settings()}}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-abo]');if(!b)return;const k=b.dataset.abo;st.abo[k]=!isAbo(k);save();settings()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){sq=e.target.value;$('#res').innerHTML=resList()}});
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('.car');if(c&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();c.scrollBy({left:(e.key==='ArrowRight'?1:-1)*c.clientWidth*.8,behavior:'smooth'})}if(e.key==='Escape'){if(layer.innerHTML)layer.innerHTML='';else if($('#sheet').classList.contains('open'))closeDetail()}});
+
+render();
+if(!st.qs)quickstart();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js')}catch(e){}
+}
+</script>
+</body>
+</html>
