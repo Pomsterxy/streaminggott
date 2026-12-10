@@ -1,11 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IHome, IList, ISearch, IUser } from './icons';
+import { IHome, IList, ICal, ISearch, IUser } from './icons';
 
 const TABS = [
   { href: '/', label: 'Heute', Icon: IHome },
   { href: '/listen', label: 'Listen', Icon: IList },
+  { href: '/kalender', label: 'Kalender', Icon: ICal },
   { href: '/suche', label: 'Suche', Icon: ISearch },
   { href: '/profil', label: 'Profil', Icon: IUser },
 ];
