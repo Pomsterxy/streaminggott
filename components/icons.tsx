@@ -1,0 +1,10 @@
+const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+export const IHome = () => <svg viewBox="0 0 24 24" {...p}><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M8 21h8M12 17v4" /></svg>;
+export const IList = () => <svg viewBox="0 0 24 24" {...p}><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></svg>;
+export const ISearch = () => <svg viewBox="0 0 24 24" {...p} strokeWidth={2}><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>;
+export const IUser = () => <svg viewBox="0 0 24 24" {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>;
+export const ISpark = () => <svg viewBox="0 0 24 24" {...p}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></svg>;
+export const ICheck = () => <svg viewBox="0 0 24 24" {...p} strokeWidth={2.4}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+export const IPlus = () => <svg viewBox="0 0 24 24" {...p} strokeWidth={2.2}><path d="M12 5v14M5 12h14" /></svg>;
+export const IBack = () => <svg viewBox="0 0 24 24" {...p} strokeWidth={2.2}><path d="M15 5l-7 7 7 7" /></svg>;
+export const IPlay = () => <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z" /></svg>;
