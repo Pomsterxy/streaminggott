@@ -6,7 +6,7 @@ import { getSettings, Settings } from '@/lib/db';
 import type { Tracked } from '@/lib/data';
 import { Poster, SvcTag } from '@/components/Poster';
 import { loadTracked, upcomingOf, mainProvider } from '@/lib/data';
-import { getTipsCached } from '@/lib/tips';
+import { getTipsCached, type Tip } from '@/lib/tips';
 import { schedule } from '@/lib/tvmaze';
 import { rateAirings } from '@/lib/tv';
 import { sportBetween } from '@/lib/sport';
@@ -72,7 +72,7 @@ async function Main() {
         <div className="sh"><h2>Heute im TV</h2><Link href="/tv" className="tag" style={{ fontSize: 15 }}>Programm</Link></div>
         <Suspense fallback={<Skel rows={3} />}><TvToday tracked={tracked} settings={data.settings} /></Suspense>
       </section>
-      <Suspense fallback={<section className="sec"><div className="sh"><h2>Für dich</h2></div><Skel /></section>}><TipsRow tracked={tracked} settings={data.settings} /></Suspense>
+      <Suspense fallback={<section className="sec"><div className="sh"><h2>{data.settings.trashFocus !== false ? 'Trash-TV für dich' : 'Für dich'}</h2></div><Skel /></section>}><TipsRow tracked={tracked} settings={data.settings} /></Suspense>
       <section className="sec">
         <div className="sh"><h2>Demnächst</h2><small>14 Tage</small></div>
         <div className="dl">{bald.length ? bald.map(u => (
@@ -121,21 +121,37 @@ async function TvToday({ tracked, settings }: { tracked: Tracked[]; settings: Se
   );
 }
 
-async function TipsRow({ tracked, settings }: { tracked: Tracked[]; settings: Settings }) {
-  const tips = (await getTipsCached(settings, tracked, 40).catch(() => [])).slice(0, 10);
-  if (!tips.length) return null;
+function TipCards({ tips }: { tips: Tip[] }) {
   return (
-    <section className="sec">
-      <div className="sh"><h2>Für dich</h2><Link href="/tipps" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
-      <div className="car">{tips.map(x => (
-        <Link key={x.type + x.id} href={`/titel/${x.type}/${x.id}`} className="pc">
-          <Poster path={x.poster} title={x.title} />
-          <div className="ct">{x.title}</div>
-          <div className="cs" style={{ fontSize: 12.5 }}>{x.reasons[0]}</div>
-          {x.provider && <SvcTag name={x.provider.name} color={x.provider.color} />}
-        </Link>))}
-      </div>
-    </section>
+    <div className="car">{tips.map(x => (
+      <Link key={x.type + x.id} href={`/titel/${x.type}/${x.id}`} className="pc">
+        <Poster path={x.poster} title={x.title} />
+        <div className="ct">{x.title}</div>
+        <div className="cs" style={{ fontSize: 12.5 }}>{x.reasons[0]}</div>
+        {x.provider && <SvcTag name={x.provider.name} color={x.provider.color} />}
+      </Link>))}
+    </div>
+  );
+}
+
+async function TipsRow({ tracked, settings }: { tracked: Tracked[]; settings: Settings }) {
+  const all = await getTipsCached(settings, tracked, 40).catch(() => [] as Tip[]);
+  if (!all.length) return null;
+  const focus = settings.trashFocus !== false;
+  // Trash-TV-Fokus: deutsche Trash-Formate bekommen eine eigene Reihe vorneweg.
+  const trash = focus ? all.filter(x => x.trash).slice(0, 12) : [];
+  const rest = all.filter(x => !trash.includes(x)).slice(0, focus ? 8 : 10);
+  return (
+    <>
+      {trash.length > 0 && <section className="sec">
+        <div className="sh"><h2>Trash-TV für dich</h2><Link href="/tipps?t=trash" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
+        <TipCards tips={trash} />
+      </section>}
+      {rest.length > 0 && <section className="sec">
+        <div className="sh"><h2>{trash.length ? 'Weitere Tipps' : 'Für dich'}</h2><Link href="/tipps" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
+        <TipCards tips={rest} />
+      </section>}
+    </>
   );
 }
 

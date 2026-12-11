@@ -23,8 +23,11 @@ export async function getVideos(settings: Settings, tracked: Tracked[], max = 12
   // Deine laufenden Reality-Shows zuerst, dann deine Themen. Höchstens 6 Suchen (je 100 von 10.000 Einheiten pro Tag).
   const shows = tracked.filter(t => t.it.media_type === 'tv' && t.it.list === 'watching' && (t.d?.genres || []).some((g: any) => g.id === 10764))
     .slice(0, 3).map(t => ({ q: t.it.title, reason: `Zu ${t.it.title}` }));
-  const topics = settings.interests.tp.filter(t => TOPIC_Q[t]).slice(0, 6 - shows.length).map(t => ({ q: TOPIC_Q[t], reason: t }));
-  const queries = [...shows, ...topics];
+  // Trash-TV-Fokus: zwei feste Suchen nach deutschem Trash-TV vorneweg.
+  const trash = settings.trashFocus !== false ? [{ q: 'Trash TV Reaktion deutsch', reason: 'Trash-TV' }, { q: 'Reality TV Deutschland Folge', reason: 'Trash-TV' }] : [];
+  const fixed = [...shows, ...trash];
+  const topics = settings.interests.tp.filter(t => TOPIC_Q[t]).slice(0, Math.max(0, 6 - fixed.length)).map(t => ({ q: TOPIC_Q[t], reason: t }));
+  const queries = [...fixed, ...topics];
   if (!queries.length) return [];
   const since = new Date(Date.parse(todayDE() + 'T00:00:00Z') - 30 * 864e5).toISOString();
 

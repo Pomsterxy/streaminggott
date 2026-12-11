@@ -14,10 +14,11 @@ const TIPS: any[] = [
   { id: 12, name: 'Testshow Promi-Dschungel', genres: [{ id: 10764, name: 'Reality' }], seasons: [[1, 12, -30]], lastS: 1, lastE: 9, nextIn: 1, prov: ['Joyn'], overview: 'Promis im Camp.' },
   { id: 13, name: 'Testdoku Weltall', genres: [{ id: 99, name: 'Dokumentarfilm' }], seasons: [[1, 6, -300]], lastS: 1, lastE: 6, nextIn: null, prov: ['ZDF'], overview: 'Reise durchs All.' },
   { id: 14, name: 'Testkomödie Büro', genres: [{ id: 35, name: 'Komödie' }], seasons: [[1, 8, -500]], lastS: 1, lastE: 8, nextIn: null, prov: ['Netflix'], overview: 'Chaos im Büro.' },
+  { id: 16, name: 'Testshow Sommerhaus', genres: [{ id: 10764, name: 'Reality' }], seasons: [[1, 10, -200]], lastS: 1, lastE: 10, nextIn: null, prov: ['RTL+'], overview: 'Promi-Paare im Sommerhaus.' },
   { id: 15, name: 'Testhorror Keller', genres: [{ id: 27, name: 'Horror' }, { id: 9648, name: 'Mystery' }], seasons: [[1, 8, -50]], lastS: 1, lastE: 8, nextIn: null, prov: ['Prime Video'], overview: 'Gruselig.' },
 ];
 const ALL = () => [...SHOWS, ...TIPS];
-const short = (x: any, type = 'tv') => ({ id: x.id, name: x.name, media_type: type, poster_path: null, backdrop_path: null, genre_ids: x.genres.map((g: any) => g.id), popularity: 50 - x.id, vote_average: 7, vote_count: 80, first_air_date: d(x.seasons[0][2]), origin_country: ['DE'], overview: x.overview });
+const short = (x: any, type = 'tv') => ({ id: x.id, name: x.name, media_type: type, poster_path: null, backdrop_path: null, genre_ids: x.genres.map((g: any) => g.id), popularity: 50 - x.id, vote_average: 7, vote_count: 80, first_air_date: d(x.seasons[0][2]), origin_country: x.genres.some((g: any) => g.id === 10764) ? ['DE'] : ['US'], original_language: x.genres.some((g: any) => g.id === 10764) ? 'de' : 'en', overview: x.overview });
 const tv = (s: any) => ({
   id: s.id, name: s.name, overview: s.overview, genres: s.genres, first_air_date: d(-1000), poster_path: null, backdrop_path: null,
   episode_run_time: [45], number_of_seasons: s.seasons.length, status: 'Returning Series',
@@ -35,9 +36,10 @@ export function mock(path: string, params: Record<string, any>) {
     const qq = String(params.query || '').toLowerCase();
     return { results: SHOWS.filter(s => s.name.toLowerCase().includes(qq.split(' ')[0]) || qq.length < 3).map(s => ({ id: s.id, name: s.name, media_type: 'tv', first_air_date: d(-1000), poster_path: null, overview: s.overview })) };
   }
+  if (path === '/search/tv') return { results: String(params.query).startsWith('Das Sommerhaus') ? [{ ...short(TIPS.find(x => x.id === 16)), genre_ids: [] }] : [] };
   if (path === '/search/keyword') return { results: [{ id: 500 + String(params.query).length, name: params.query }] };
   if (path === '/discover/movie') return { results: [{ id: 21, title: 'Testfilm Weltall', genre_ids: [878, 99], popularity: 30, vote_average: 7.5, vote_count: 100, release_date: d(-40), overview: 'Ein Film im All.' }, { id: 22, title: 'Testfilm Überlang', genre_ids: [80], popularity: 30, vote_average: 7, vote_count: 100, release_date: d(-400) }] };
-  if (path.startsWith('/discover')) return { results: params.with_keywords ? [short(TIPS[2]), short(TIPS[1])] : ALL().map(x => short(x)) };
+  if (path.startsWith('/discover')) return { results: params.with_keywords ? [short(TIPS[2]), short(TIPS[1])] : ALL().filter(x => x.id !== 16).map(x => short(x)) };
   if (path.startsWith('/trending')) return { results: SHOWS.map(s => ({ id: s.id, name: s.name, media_type: 'tv', poster_path: null, genre_ids: [10764] })) };
   if ((m = path.match(/^\/tv\/(\d+)\/season\/(\d+)$/))) {
     const s = ALL().find(x => x.id === +m[1]); const se = s.seasons.find((x: number[]) => x[0] === +m[2]);
@@ -64,5 +66,7 @@ export function mockSchedule(date: string) {
     e(6, '22:15', show(906, 'Testshow Versuchung', 'RTL', 'Reality', []), 'Die Nacht der Entscheidung'),
     e(7, '23:30', show(907, 'Weltall verstehen', 'ZDFinfo', 'Documentary', ['Science-Fiction'])),
     e(8, '16:00', show(908, 'Shopping Queen Test', 'VOX', 'Reality', [])),
+    e(9, '20:15', show(909, 'Das Sommerhaus der Stars', 'RTL', 'Reality', [])),
+    e(10, '21:00', show(910, 'Mord im Museum', 'Das Erste', 'Scripted', ['Crime'])),
   ];
 }

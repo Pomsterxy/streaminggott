@@ -63,3 +63,14 @@ export function SpoilerToggle({ initial }: { initial: boolean }) {
     </div>
   );
 }
+
+/** Allgemeiner Schalter für eine Einstellung (true/false). */
+export function SettingToggle({ name, label, sub, initial }: { name: string; label: string; sub?: string; initial: boolean }) {
+  const [on, setOn] = useState(initial);
+  return (
+    <div className="sr" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}>
+      <span>{label}{sub && <div className="cs" style={{ fontSize: 13 }}>{sub}</div>}</span>
+      <button className="sw" role="switch" aria-checked={on} aria-label={label} onClick={() => { setOn(!on); post('/api/settings', { [name]: !on }).catch(() => setOn(on)); }} />
+    </div>
+  );
+}

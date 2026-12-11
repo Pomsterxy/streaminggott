@@ -9,7 +9,7 @@ import { getTipsCached } from '@/lib/tips';
 import { getVideos } from '@/lib/youtube';
 
 export const dynamic = 'force-dynamic';
-const SEG = [['alle', 'Alle'], ['tv', 'Serien'], ['movie', 'Filme']];
+const SEG = [['alle', 'Alle'], ['trash', 'Trash-TV'], ['tv', 'Serien'], ['movie', 'Filme']];
 
 export default async function Tipps({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
   const { t = 'alle' } = await searchParams;
@@ -20,7 +20,7 @@ export default async function Tipps({ searchParams }: { searchParams: Promise<{ 
     getTipsCached(data.settings, data.tracked, 40).catch(() => []),
     getVideos(data.settings, data.tracked).catch(() => []),
   ]);
-  const list = tips.filter(x => t === 'alle' || x.type === t);
+  const list = tips.filter(x => t === 'alle' || (t === 'trash' ? x.trash : x.type === t));
   return (
     <>
       <Header title="Für dich" sub="Nach deinen Interessen und Listen" right={<Link href="/profil" className="sm">Interessen</Link>} />
