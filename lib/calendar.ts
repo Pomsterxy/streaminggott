@@ -5,9 +5,10 @@ import { scheduleDays } from './tvmaze';
 import { rateAirings } from './tv';
 import { SPORT } from './sport';
 import type { Settings } from './db';
+import type { RadarItem } from './radar';
 
 export type CalEvent = {
-  date: string; uid: string; kind: 'ep' | 'start' | 'movie' | 'tv' | 'sport'; label: string;
+  date: string; uid: string; kind: 'ep' | 'start' | 'movie' | 'tv' | 'sport' | 'radar'; label: string;
   title: string; poster?: string | null; href?: string; sub?: string; color?: string; t?: Tracked;
   /** nur bei Terminen mit Uhrzeit */ time?: string; stamp?: string; runtime?: number;
 };
@@ -81,6 +82,12 @@ export async function allEvents(tracked: Tracked[], settings: Settings, from: nu
   return [...a, ...b].sort(byDate);
 }
 
+/** Trash-Radar als Kalendertermine (nur Titel, die noch nicht in deinen Listen sind). */
+export const radarEvents = (items: RadarItem[]): CalEvent[] => items.filter(r => !r.mine).map(r => ({
+  kind: 'radar', date: r.date, uid: `radar-${r.id}-${r.date}`, title: r.title, poster: r.poster,
+  href: `/titel/tv/${r.id}`, label: r.label, sub: r.network,
+}));
+
 /* ---------- iCal (.ics) ---------- */
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 function fold(line: string) {
@@ -110,12 +117,69 @@ export function toICS(events: CalEvent[], base: string) {
     const when = ev.stamp
       ? [`DTSTART:${utc(ev.stamp)}`, `DTEND:${utc(new Date(Date.parse(ev.stamp) + (ev.runtime || 60) * 60000).toISOString())}`]
       : [`DTSTART;VALUE=DATE:${ymd(ev.date)}`, `DTEND;VALUE=DATE:${ymd(nextDay(ev.date))}`];
-    const desc = ev.kind === 'tv' ? `Im TV auf ${ev.sub}` : ev.kind === 'sport' ? (ev.sub ? `Im TV: ${ev.sub}` : 'Sport-Großereignis') : ev.sub ? `Bei ${ev.sub}` : 'Anbieter noch unbekannt';
+    const desc = ev.kind === 'radar' ? `Trash-Radar${ev.sub ? ` · ${ev.sub}` : ''}` : ev.kind === 'tv' ? `Im TV auf ${ev.sub}` : ev.kind === 'sport' ? (ev.sub ? `Im TV: ${ev.sub}` : 'Sport-Großereignis') : ev.sub ? `Bei ${ev.sub}` : 'Anbieter noch unbekannt';
     const summary = ev.kind === 'sport' ? (ev.label.startsWith('Beginnt') ? `${ev.title} beginnt` : ev.title) : ev.kind === 'tv' ? `${ev.title} (${ev.sub})` : `${ev.title} – ${ev.label}`;
+    // TV-Ausstrahlungen mit Uhrzeit: Erinnerung 15 Minuten vorher.
+    const alarm = ev.kind === 'tv' && ev.stamp ? valarm('-PT15M', `Gleich im TV: ${summary}`) : [];
     lines.push('BEGIN:VEVENT', `UID:${ev.uid}@streaminggott`, `DTSTAMP:${stamp}`, ...when,
       `SUMMARY:${esc(summary)}`, `DESCRIPTION:${esc(`${desc}\n${url}`)}`,
-      `URL:${url}`, 'TRANSP:TRANSPARENT', 'END:VEVENT');
+      `URL:${url}`, 'TRANSP:TRANSPARENT', ...alarm, 'END:VEVENT');
+  }
+  for (const d of digests(events)) {
+    // Ortszeit ohne Zeitzone: Das iPhone nimmt die eigene Zeit, also immer 18:00 bei dir.
+    lines.push('BEGIN:VEVENT', `UID:${d.uid}@streaminggott`, `DTSTAMP:${stamp}`,
+      `DTSTART:${ymd(d.date)}T180000`, `DTEND:${ymd(d.date)}T181500`,
+      `SUMMARY:${esc(d.summary)}`, `DESCRIPTION:${esc(`${d.lines.join('\n')}\n${base}`)}`,
+      `URL:${base}${d.href}`, 'TRANSP:TRANSPARENT', ...valarm('PT0M', d.summary), 'END:VEVENT');
   }
   lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n') + '\r\n';
+}
+
+function valarm(trigger: string, text: string) {
+  return ['BEGIN:VALARM', 'ACTION:DISPLAY', `TRIGGER:${trigger}`, `DESCRIPTION:${esc(text)}`, 'END:VALARM'];
+}
+
+/* ---------- Vorschau: „Heute neu“ jeden Abend und „Diese Woche“ jeden Sonntag ---------- */
+type Digest = { uid: string; date: string; summary: string; lines: string[]; href: string };
+const wday = (iso: string) => new Date(iso + 'T12:00:00Z').getUTCDay();
+const addDays = (iso: string, n: number) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const shortDay = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
+const line = (e: CalEvent) => e.kind === 'sport' ? `${e.title}${e.time ? ` (${e.time})` : ''}` : `${e.title} – ${e.label}${e.sub ? ` (${e.sub})` : ''}`;
+
+/** Sammeltermine um 18 Uhr mit Erinnerung, statt bei jeder einzelnen Folge zu klingeln. */
+export function digests(events: CalEvent[]): Digest[] {
+  const today = todayDE();
+  const streams = events.filter(e => e.kind === 'ep' || e.kind === 'start' || e.kind === 'movie' || e.kind === 'radar');
+  const out: Digest[] = [];
+  const byDay = new Map<string, CalEvent[]>();
+  for (const e of streams) if (e.date >= today) byDay.set(e.date, [...(byDay.get(e.date) || []), e]);
+  for (const [date, evs] of byDay) {
+    const n = evs.length;
+    out.push({
+      uid: `heute-${date}`, date, href: '/',
+      summary: `Heute neu: ${n <= 2 ? evs.map(e => e.title).join(' und ') : `${evs[0].title}, ${evs[1].title} und ${n - 2} weitere`}`,
+      lines: evs.map(line),
+    });
+  }
+  // Wochenvorschau jeden Sonntag für Montag bis Sonntag.
+  const last = events.reduce((m, e) => e.date > m ? e.date : m, today);
+  for (let d = addDays(today, (7 - wday(today)) % 7); d <= last; d = addDays(d, 7)) {
+    const from = addDays(d, 1), to = addDays(d, 7);
+    const week = events.filter(e => e.kind !== 'tv' && e.date >= from && e.date <= to);
+    if (!week.length) continue;
+    const lines: string[] = [];
+    let cur = '';
+    for (const e of week) {
+      if (e.date !== cur) { cur = e.date; lines.push(`${shortDay(e.date)}:`); }
+      lines.push(`  ${line(e)}`);
+    }
+    const starts = week.filter(e => e.kind === 'start').length;
+    out.push({
+      uid: `woche-${from}`, date: d, href: '/kalender',
+      summary: `Diese Woche: ${week.length} ${week.length === 1 ? 'Termin' : 'Termine'}${starts ? `, ${starts} ${starts === 1 ? 'Start' : 'Starts'}` : ''}`,
+      lines,
+    });
+  }
+  return out;
 }
