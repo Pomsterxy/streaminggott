@@ -7,7 +7,7 @@ Persönliche Web-App (PWA) fürs iPhone: neue Folgen, Listen und Tipps für den 
 
 ## Technik
 
-Next.js (App Router) auf Vercel, Postgres (Neon), Daten von TMDB.
+Next.js (App Router) auf Vercel, Postgres (Neon), Daten von TMDB, TV-Programm von TVmaze (ohne Schlüssel). Sport-Großereignisse stehen in `lib/sport.ts`.
 
 | Variable | Zweck |
 |---|---|

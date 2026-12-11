@@ -212,7 +212,7 @@ Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
 | **1 – Grundgerüst** ✅ | Passwortschutz, Schnellstart, Suche, Detailseite, Listen, Fortschritt, „Wo zu sehen“, echte TMDB-Daten; vorgezogen aus Stufe 2: Neue Folgen, Demnächst, Spoiler-Schutz |
 | **2 – Automatik** ✅ | Kalender-Tab (30 Tage, jede angekündigte Folge), iCal-Abo fürs iPhone (geheimer Link, 120 Tage, aktualisiert sich selbst), fertige Serien kehren bei neuen Folgen nach „Schaue ich“ zurück, Watchlist-Titel bekommen „Neu verfügbar“, sobald sie bei einem deiner Dienste laufen. Die Automatik läuft bei jedem Öffnen, ein Zeitplan ist nicht nötig. |
 | **3 – Tipps** ✅ | Punktesystem aus Interessen (Genres, Stimmungen, Themen als TMDB-Schlagwörter, No-Gos als Ausschluss) und deinen Listen (Empfehlungen zu dem, was du schaust), Bonus für deine Dienste; „Für dich“ auf Heute und als eigene Seite mit Begründung, „+ Watchlist“ und „Nicht für mich“; „Kann nicht entscheiden“ mit Zeit, Stimmung und Genre; YouTube-Videos zu deinen Reality-Shows und Themen (optional, YOUTUBE_API_KEY) |
-| 4 – TV-Programm | Anbindung der gewählten Quelle, TV-Bereich auf „Heute“, „Verpasst?“, Sport-Großereignisse |
+| **4 – TV-Programm** ✅ | Quelle TVmaze (frei, ohne Schlüssel, CC BY-SA; vor allem Serien und Shows, Filme fehlen teils). „Heute im TV“ auf Heute, Seite `/tv` mit 7 Tagen, „Für dich“/„Alles“ und öffentlich/privat; „Verpasst?“ (7 Tage) mit Link zur Mediathek bzw. zu RTL+/Joyn; TV-Ausstrahlungen deiner Serien im Kalender und Abo; Sport-Großereignisse als gepflegte Liste in `lib/sport.ts` |
 | 5 – Abo-Check | Preise, Nutzungsauswertung, monatliche Hinweise |
 
 ## 10. Bewusst nicht in Version 1

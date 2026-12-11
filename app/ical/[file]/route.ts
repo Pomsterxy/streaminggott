@@ -1,6 +1,6 @@
 import { calToken, safeEqual } from '@/lib/auth';
 import { loadTracked } from '@/lib/data';
-import { calendarEvents, toICS } from '@/lib/calendar';
+import { allEvents, toICS } from '@/lib/calendar';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,8 +11,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
   const got = file.replace(/\.ics$/, '');
   if (!token || !safeEqual(got, token)) return new Response('Nicht gefunden', { status: 404 });
   try {
-    const { tracked } = await loadTracked();
-    const events = await calendarEvents(tracked, -14, 120);
+    const { tracked, settings } = await loadTracked();
+    const events = await allEvents(tracked, settings, -14, 120);
     const base = new URL(req.url).origin;
     return new Response(toICS(events, base), {
       headers: { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'private, max-age=900', 'content-disposition': 'inline; filename="streaminggott.ics"' },

@@ -49,3 +49,20 @@ export function mock(path: string, params: Record<string, any>) {
   if ((m = path.match(/^\/movie\/(\d+)$/))) return { id: +m[1], title: +m[1] === 22 ? 'Testfilm Überlang' : +m[1] === 21 ? 'Testfilm Weltall' : 'Testfilm', overview: 'Ein Film.', genres: +m[1] === 21 ? [{ id: 878, name: 'Science Fiction' }] : [], release_date: d(-100), runtime: +m[1] === 22 ? 150 : 100, 'watch/providers': prov(['Disney Plus']), recommendations: { results: [] }, similar: { results: [] } };
   return { results: [] };
 }
+
+// TV-Programm für Tests: zwei deiner Serien, Reality, Krimi, Kochshow, Nachrichten.
+export function mockSchedule(date: string) {
+  const n = (Date.parse(date + 'T12:00:00Z') / 864e5) % 1000 | 0;
+  const show = (id: number, name: string, ch: string, type: string, genres: string[], extra: any = {}) => ({ id, name, type, genres, runtime: 60, network: { id, name: ch, country: { code: 'DE' } }, externals: {}, image: null, ...extra });
+  const e = (i: number, time: string, s: any, ep = '') => ({ id: n * 100 + i, airdate: date, airtime: time, airstamp: new Date(`${date}T${time}:00+01:00`).toISOString(), runtime: s.runtime, name: ep, season: 1, number: (n % 9) + 1, show: s });
+  return [
+    e(1, '07:00', show(901, 'Morgenmagazin', 'Das Erste', 'News', [])),
+    e(2, '18:00', show(902, 'Die Testküche', 'VOX', 'Reality', ['Food'])),
+    e(3, '20:15', show(903, 'Hafenkrimi Kiel', 'ZDF', 'Scripted', ['Crime', 'Drama']), 'Tod am Kai'),
+    e(4, '20:15', show(904, 'Liebesinsel Deutschland', 'RTLZWEI', 'Reality', ['Romance'])),
+    e(5, '22:10', show(905, 'Testshow Büßer-Camp', 'SAT.1', 'Reality', [])),
+    e(6, '22:15', show(906, 'Testshow Versuchung', 'RTL', 'Reality', []), 'Die Nacht der Entscheidung'),
+    e(7, '23:30', show(907, 'Weltall verstehen', 'ZDFinfo', 'Documentary', ['Science-Fiction'])),
+    e(8, '16:00', show(908, 'Shopping Queen Test', 'VOX', 'Reality', [])),
+  ];
+}

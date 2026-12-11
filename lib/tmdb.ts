@@ -30,7 +30,7 @@ export const titleOf = (x: any) => x?.name || x?.title || x?.original_name || x?
 export const yearOf = (x: any) => (x?.first_air_date || x?.release_date || '').slice(0, 4);
 
 export async function getTitle(type: Kind, id: number) {
-  return tmdb(`/${type}/${id}`, { append_to_response: 'watch/providers,recommendations,similar' });
+  return tmdb(`/${type}/${id}`, { append_to_response: 'watch/providers,recommendations,similar,external_ids' });
 }
 export async function getSeason(id: number, season: number) {
   return tmdb(`/tv/${id}/season/${season}`, {}, 3 * 3600);

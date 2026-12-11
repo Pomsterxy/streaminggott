@@ -4,6 +4,11 @@ import Header from '@/components/Header';
 import { Poster, SvcTag } from '@/components/Poster';
 import { loadTracked, upcomingOf, mainProvider } from '@/lib/data';
 import { getTips } from '@/lib/tips';
+import { schedule } from '@/lib/tvmaze';
+import { rateAirings } from '@/lib/tv';
+import { sportBetween } from '@/lib/sport';
+import { todayDE } from '@/lib/date';
+import TvRow from '@/components/TvRow';
 import { IDice } from '@/components/icons';
 import { img } from '@/lib/img';
 import { rel, dayNum, longToday, dayDiff } from '@/lib/date';
@@ -22,7 +27,17 @@ export default async function Heute() {
   const frei = tracked.filter(t => t.it.list === 'watch' && t.it.avail_since && dayDiff(t.it.avail_since) >= -14)
     .sort((a, b) => b.it.avail_since!.localeCompare(a.it.avail_since!));
   const zurueck = tracked.filter(t => t.auto === 'zurück');
-  const tips = await getTips(data.settings, tracked, 10).catch(() => []);
+  const [tips, airings] = await Promise.all([
+    getTips(data.settings, tracked, 10).catch(() => []),
+    schedule(todayDE()).catch(() => null),
+  ]);
+  // Heute im TV: noch nicht vorbei, nach Relevanz, dann Uhrzeit.
+  const tv = airings ? rateAirings(airings, tracked, data.settings)
+    .filter(a => a.score > 0 && Date.parse(a.stamp) + a.runtime * 60000 > Date.now())
+    .sort((a, b) => b.score - a.score || a.stamp.localeCompare(b.stamp)).slice(0, 6)
+    .sort((a, b) => a.stamp.localeCompare(b.stamp)) : [];
+  const in7 = new Date(Date.parse(todayDE() + 'T12:00:00Z') + 7 * 864e5).toISOString().slice(0, 10);
+  const sport = sportBetween(todayDE(), in7);
   return (
     <>
       <Header title="Heute" sub={longToday()} />
@@ -44,6 +59,15 @@ export default async function Heute() {
       </section>
       <section className="sec">
         <Link href="/entscheiden" className="dec"><IDice /><div><b>Kann nicht entscheiden?</b><span>Ein Vorschlag für heute Abend</span></div></Link>
+      </section>
+      <section className="sec">
+        <div className="sh"><h2>Heute im TV</h2><Link href="/tv" className="tag" style={{ fontSize: 15 }}>Programm</Link></div>
+        {tv.length ? tv.map(a => <TvRow key={a.id} a={a} />) : <p className="note">{airings ? 'Heute Abend läuft nichts, was zu deinen Interessen passt.' : 'Das TV-Programm ist gerade nicht erreichbar.'} <Link href="/tv?d=v" className="tag">Verpasst?</Link></p>}
+        {sport.length > 0 && <div className="card" style={{ marginTop: 10 }}><h3>🏆 Sport</h3><p>{sport.map(e => {
+          const h = (e.highlights || []).find(x => x.date >= todayDE() && x.date <= in7);
+          const running = e.from <= todayDE();
+          return `${e.name}: ${h ? `${h.name.replace(e.name.split(' ')[0] + ': ', '')} ${rel(h.date)}${h.time ? ` ${h.time} Uhr` : ''}` : running ? `läuft bis ${dayNum(e.to)}` : `ab ${rel(e.from)}`}${(h?.tv || e.tv) ? ` (${h?.tv || e.tv})` : ''}`;
+        }).join(' · ')}</p></div>}
       </section>
       {tips.length > 0 && <section className="sec">
         <div className="sh"><h2>Für dich</h2><Link href="/tipps" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
@@ -78,10 +102,10 @@ export default async function Heute() {
         })}</div>
       </section>}
       <section className="sec">
-        <div className="card"><h3>Noch im Aufbau</h3><p>Das TV-Programm und der Abo-Check kommen in den nächsten Stufen.</p></div>
+        <div className="card"><h3>Noch im Aufbau</h3><p>Der Abo-Check kommt in der nächsten Stufe.</p></div>
       </section>
       {tracked.length === 0 && <section className="sec"><div className="row2"><Link href="/suche" className="sm p">Serie suchen</Link><Link href="/start" className="sm">Schnellstart</Link></div></section>}
-      <p className="foot-n">Daten: TMDB · Verfügbarkeit: JustWatch</p>
+      <p className="foot-n">Daten: TMDB · Verfügbarkeit: JustWatch · TV: TVmaze (CC BY-SA)</p>
     </>
   );
 }

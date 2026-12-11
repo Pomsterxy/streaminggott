@@ -7,8 +7,8 @@ import { img } from '@/lib/img';
 type R = { id: number; type: string; title: string; year: string; poster: string | null; list: string | null };
 const LBL: Record<string, string> = { watching: 'Schaue ich', watch: 'Watchlist', done: 'Fertig' };
 
-export default function SearchBox() {
-  const [q, setQ] = useState('');
+export default function SearchBox({ initial = '' }: { initial?: string }) {
+  const [q, setQ] = useState(initial);
   const [res, setRes] = useState<R[]>([]);
   const [state, setState] = useState<'idle' | 'load' | 'err'>('idle');
   const [err, setErr] = useState('');
