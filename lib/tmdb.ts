@@ -1,4 +1,5 @@
 // Anbindung an The Movie Database (TMDB). Der Schlüssel liegt nur auf dem Server (TMDB_TOKEN).
+import { unstable_cache } from 'next/cache';
 const BASE = 'https://api.themoviedb.org/3';
 
 export class TmdbError extends Error {}
@@ -29,11 +30,38 @@ export type Kind = 'tv' | 'movie';
 export const titleOf = (x: any) => x?.name || x?.title || x?.original_name || x?.original_title || 'Ohne Titel';
 export const yearOf = (x: any) => (x?.first_air_date || x?.release_date || '').slice(0, 4);
 
-export async function getTitle(type: Kind, id: number) {
-  return tmdb(`/${type}/${id}`, { append_to_response: 'watch/providers,recommendations,similar,external_ids' });
+/* ---------- Schlanke, zwischengespeicherte Titeldaten ----------
+ * TMDB liefert pro Titel bis zu einige hundert KB (Empfehlungen, Darsteller je Folge …).
+ * Gespeichert wird nur, was die App braucht: das macht jedes Laden deutlich schneller. */
+const pick = (o: any, keys: string[]) => o ? Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]])) : o;
+const EP = ['season_number', 'episode_number', 'name', 'air_date', 'runtime', 'still_path', 'overview'];
+const REC = ['id', 'name', 'title', 'original_name', 'media_type', 'poster_path', 'backdrop_path', 'genre_ids', 'popularity', 'vote_average', 'vote_count', 'first_air_date', 'release_date', 'origin_country', 'original_language', 'adult'];
+function slimTitle(d: any) {
+  const out: any = {};
+  for (const [k, v] of Object.entries(d || {})) if (v === null || typeof v !== 'object') out[k] = v;
+  out.genres = d.genres || [];
+  out.origin_country = d.origin_country || [];
+  out.episode_run_time = d.episode_run_time || [];
+  out.seasons = (d.seasons || []).map((x: any) => pick(x, ['season_number', 'episode_count', 'air_date', 'name', 'poster_path']));
+  out.last_episode_to_air = pick(d.last_episode_to_air, EP) || null;
+  out.next_episode_to_air = pick(d.next_episode_to_air, EP) || null;
+  out.external_ids = pick(d.external_ids, ['imdb_id', 'tvdb_id']) || {};
+  const de = d['watch/providers']?.results?.DE;
+  out['watch/providers'] = { results: de ? { DE: de } : {} };
+  const recs = (r: any) => ({ results: (r?.results || []).slice(0, 15).map((x: any) => ({ ...pick(x, REC), overview: (x.overview || '').slice(0, 300) })) });
+  out.recommendations = recs(d.recommendations);
+  out.similar = recs(d.similar);
+  return out;
 }
-export async function getSeason(id: number, season: number) {
-  return tmdb(`/tv/${id}/season/${season}`, {}, 3 * 3600);
+const slimSeason = (s: any) => ({ ...pick(s, ['season_number', 'name', 'air_date', 'overview']), episodes: (s.episodes || []).map((e: any) => pick(e, EP)) });
+
+export function getTitle(type: Kind, id: number): Promise<any> {
+  return unstable_cache(async () => slimTitle(await tmdb(`/${type}/${id}`, { append_to_response: 'watch/providers,recommendations,similar,external_ids' }, 0)),
+    ['title-v2', type, String(id)], { revalidate: 6 * 3600 })();
+}
+export function getSeason(id: number, season: number): Promise<any> {
+  return unstable_cache(async () => slimSeason(await tmdb(`/tv/${id}/season/${season}`, {}, 0)),
+    ['season-v2', String(id), String(season)], { revalidate: 3 * 3600 })();
 }
 export async function search(qs: string) {
   const r = await tmdb('/search/multi', { query: qs, include_adult: 'false', region: 'DE' }, 3600);

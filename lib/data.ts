@@ -1,4 +1,5 @@
-import { getItems, getSeenMany, getSettings, Item } from './db';
+import { getItems, getSeenAll, getSettings, Item } from './db';
+import { cache } from 'react';
 import { getTitle, getSeason, progress } from './tmdb';
 import { mapProviders } from './services';
 import { todayDE, dayDiff } from './date';
@@ -7,10 +8,10 @@ import { applyAutomations } from './auto';
 export type Tracked = { it: Item; d: any; p: ReturnType<typeof progress> | null; prov: ReturnType<typeof mapProviders>['list']; nextEp?: any; auto?: 'zurück' | 'verfügbar' };
 
 /** Lädt alle Titel aus deinen Listen mit TMDB-Daten, Fortschritt und Anbietern. */
-export async function loadTracked() {
-  const [items, settings] = await Promise.all([getItems(), getSettings()]);
-  const tvIds = items.filter(i => i.media_type === 'tv').map(i => i.tmdb_id);
-  const seen = await getSeenMany(tvIds);
+export const loadTracked = cache(loadTrackedRaw);
+async function loadTrackedRaw() {
+  // Drei Abfragen gleichzeitig statt nacheinander.
+  const [items, settings, seen] = await Promise.all([getItems(), getSettings(), getSeenAll()]);
   const errors: string[] = [];
   const tracked: Tracked[] = await Promise.all(items.map(async it => {
     try {
