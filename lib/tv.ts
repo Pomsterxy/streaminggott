@@ -46,7 +46,7 @@ export function rateAirings(list: Airing[], tracked: Tracked[], settings: Settin
         if (TOPIC[g] && I.tp.includes(TOPIC[g])) { score += 2; reasons.push(TOPIC[g]); }
       }
       if (a.type === 'News' || a.type === 'Talk Show') score -= 2;
-      if (score > 0) why = [...new Set(reasons.includes('Trash-TV') ? reasons.filter(r => r !== 'Reality') : reasons)].slice(0, 2).join(', ') || null;
+      if (score > 0) why = [...new Set(reasons.includes('Trash-TV-Klassiker') ? reasons.filter(r => r !== 'Reality' && r !== 'Trash-TV') : reasons.includes('Trash-TV') ? reasons.filter(r => r !== 'Reality') : reasons)].slice(0, 2).join(', ') || null;
     }
     return { ...a, score, why, mine };
   });

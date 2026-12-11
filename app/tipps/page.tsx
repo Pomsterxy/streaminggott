@@ -25,7 +25,7 @@ export default async function Tipps({ searchParams }: { searchParams: Promise<{ 
     <>
       <Header title="Für dich" sub="Nach deinen Interessen und Listen" right={<Link href="/profil" className="sm">Interessen</Link>} />
       {data.error && <div className="err">{data.error}</div>}
-      <Link href="/entscheiden" className="dec" style={{ marginTop: 4 }}><DiceIcon /><div><b>Kann nicht entscheiden</b><span>Ein Vorschlag für jetzt, passend zu Zeit und Stimmung</span></div></Link>
+      <Link href="/entscheiden" className="dec"><DiceIcon />Kann nicht entscheiden? <i>›</i></Link>
       <nav className="seg" style={{ marginTop: 18 }}>{SEG.map(([k, l]) => <Link key={k} href={k === 'alle' ? '/tipps' : `/tipps?t=${k}`} className={t === k ? 'on' : ''}>{l}</Link>)}</nav>
       <section className="sec" style={{ marginTop: 10 }}>
         {list.length ? list.map(x => (

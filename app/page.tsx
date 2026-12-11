@@ -65,8 +65,8 @@ async function Main() {
             </Link>);
         })}</div> : <p className="note">Keine ungesehenen Folgen. Serien legst du über die Suche unter „Schaue ich“ ab.</p>}
       </section>
-      <section className="sec">
-        <Link href="/entscheiden" className="dec"><IDice /><div><b>Kann nicht entscheiden?</b><span>Ein Vorschlag für heute Abend</span></div></Link>
+      <section className="sec" style={{ marginTop: 14 }}>
+        <Link href="/entscheiden" className="dec"><IDice />Kann nicht entscheiden? <i>›</i></Link>
       </section>
       <section className="sec">
         <div className="sh"><h2>Heute im TV</h2><Link href="/tv" className="tag" style={{ fontSize: 15 }}>Programm</Link></div>
