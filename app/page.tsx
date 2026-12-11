@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import Header from '@/components/Header';
 import { Poster, SvcTag } from '@/components/Poster';
 import { loadTracked, upcomingOf, mainProvider } from '@/lib/data';
+import { getTips } from '@/lib/tips';
+import { IDice } from '@/components/icons';
 import { img } from '@/lib/img';
 import { rel, dayNum, longToday, dayDiff } from '@/lib/date';
 
@@ -20,6 +22,7 @@ export default async function Heute() {
   const frei = tracked.filter(t => t.it.list === 'watch' && t.it.avail_since && dayDiff(t.it.avail_since) >= -14)
     .sort((a, b) => b.it.avail_since!.localeCompare(a.it.avail_since!));
   const zurueck = tracked.filter(t => t.auto === 'zurück');
+  const tips = await getTips(data.settings, tracked, 10).catch(() => []);
   return (
     <>
       <Header title="Heute" sub={longToday()} />
@@ -39,6 +42,20 @@ export default async function Heute() {
             </Link>);
         })}</div> : <p className="note">Keine ungesehenen Folgen. Serien legst du über die Suche unter „Schaue ich“ ab.</p>}
       </section>
+      <section className="sec">
+        <Link href="/entscheiden" className="dec"><IDice /><div><b>Kann nicht entscheiden?</b><span>Ein Vorschlag für heute Abend</span></div></Link>
+      </section>
+      {tips.length > 0 && <section className="sec">
+        <div className="sh"><h2>Für dich</h2><Link href="/tipps" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
+        <div className="car">{tips.map(x => (
+          <Link key={x.type + x.id} href={`/titel/${x.type}/${x.id}`} className="pc">
+            <Poster path={x.poster} title={x.title} />
+            <div className="ct">{x.title}</div>
+            <div className="cs" style={{ fontSize: 12.5 }}>{x.reasons[0]}</div>
+            {x.provider && <SvcTag name={x.provider.name} color={x.provider.color} />}
+          </Link>))}
+        </div>
+      </section>}
       <section className="sec">
         <div className="sh"><h2>Demnächst</h2><small>14 Tage</small></div>
         <div className="dl">{bald.length ? bald.map(u => (
@@ -61,7 +78,7 @@ export default async function Heute() {
         })}</div>
       </section>}
       <section className="sec">
-        <div className="card"><h3>Noch im Aufbau</h3><p>Tipps nach deinen Interessen, das TV-Programm und der Abo-Check kommen in den nächsten Stufen. Den Kalender mit Abo fürs iPhone findest du unten im neuen Tab.</p></div>
+        <div className="card"><h3>Noch im Aufbau</h3><p>Das TV-Programm und der Abo-Check kommen in den nächsten Stufen.</p></div>
       </section>
       {tracked.length === 0 && <section className="sec"><div className="row2"><Link href="/suche" className="sm p">Serie suchen</Link><Link href="/start" className="sm">Schnellstart</Link></div></section>}
       <p className="foot-n">Daten: TMDB · Verfügbarkeit: JustWatch</p>

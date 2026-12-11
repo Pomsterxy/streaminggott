@@ -57,6 +57,7 @@ export type Settings = {
   interests: { g: string[]; m: string[]; tp: string[]; no: string[] };
   spoiler: boolean;
   quickstartDone: boolean;
+  /** Ausgeblendete Tipps, z. B. 'tv-123' */ hidden: string[];
 };
 export const DEFAULT_SETTINGS: Settings = {
   services: {},
@@ -64,6 +65,7 @@ export const DEFAULT_SETTINGS: Settings = {
   interests: { g: ['Reality', 'Krimi', 'Doku'], m: ['trashig', 'spannend'], tp: ['Dating-Shows', 'Promi-Shows', 'Reality-Wettkämpfe', 'Doku-Soaps'], no: ['Kochshows'] },
   spoiler: true,
   quickstartDone: false,
+  hidden: [],
 };
 export async function getSettings(): Promise<Settings> {
   const r = await q<{ data: any }>('SELECT data FROM settings WHERE id = 1');

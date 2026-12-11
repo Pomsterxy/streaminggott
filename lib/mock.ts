@@ -8,6 +8,16 @@ const SHOWS: any[] = [
   { id: 3, name: 'Testshow Forsthaus', genres: [{ id: 10764, name: 'Reality' }], seasons: [[1, 8, -20]], lastS: 1, lastE: 3, nextIn: 4, prov: ['Joyn Plus'], overview: 'Wettkampf im Wald.' },
   { id: 4, name: 'Testkrimi Hafen', genres: [{ id: 80, name: 'Krimi' }], seasons: [[1, 6, -40], [2, 6, 20]], lastS: 1, lastE: 6, nextIn: null, prov: ['ZDF', 'Netflix'], overview: 'Ein Krimi am Hafen.' },
 ];
+// Kandidaten für Tipps (tauchen nicht in der Suche auf).
+const TIPS: any[] = [
+  { id: 11, name: 'Testshow Liebesvilla', genres: [{ id: 10764, name: 'Reality' }], seasons: [[1, 10, -60]], lastS: 1, lastE: 10, nextIn: null, prov: ['RTL+'], overview: 'Singles in einer Villa.' },
+  { id: 12, name: 'Testshow Promi-Dschungel', genres: [{ id: 10764, name: 'Reality' }], seasons: [[1, 12, -30]], lastS: 1, lastE: 9, nextIn: 1, prov: ['Joyn'], overview: 'Promis im Camp.' },
+  { id: 13, name: 'Testdoku Weltall', genres: [{ id: 99, name: 'Dokumentarfilm' }], seasons: [[1, 6, -300]], lastS: 1, lastE: 6, nextIn: null, prov: ['ZDF'], overview: 'Reise durchs All.' },
+  { id: 14, name: 'Testkomödie Büro', genres: [{ id: 35, name: 'Komödie' }], seasons: [[1, 8, -500]], lastS: 1, lastE: 8, nextIn: null, prov: ['Netflix'], overview: 'Chaos im Büro.' },
+  { id: 15, name: 'Testhorror Keller', genres: [{ id: 27, name: 'Horror' }, { id: 9648, name: 'Mystery' }], seasons: [[1, 8, -50]], lastS: 1, lastE: 8, nextIn: null, prov: ['Prime Video'], overview: 'Gruselig.' },
+];
+const ALL = () => [...SHOWS, ...TIPS];
+const short = (x: any, type = 'tv') => ({ id: x.id, name: x.name, media_type: type, poster_path: null, backdrop_path: null, genre_ids: x.genres.map((g: any) => g.id), popularity: 50 - x.id, vote_average: 7, vote_count: 80, first_air_date: d(x.seasons[0][2]), origin_country: ['DE'], overview: x.overview });
 const tv = (s: any) => ({
   id: s.id, name: s.name, overview: s.overview, genres: s.genres, first_air_date: d(-1000), poster_path: null, backdrop_path: null,
   episode_run_time: [45], number_of_seasons: s.seasons.length, status: 'Returning Series',
@@ -15,7 +25,7 @@ const tv = (s: any) => ({
   last_episode_to_air: { season_number: s.lastS, episode_number: s.lastE, air_date: d(-2), name: 'Letzte Folge' },
   next_episode_to_air: s.nextIn == null ? null : { season_number: s.lastS, episode_number: s.lastE + 1, air_date: d(s.nextIn), name: 'Nächste Folge' },
   'watch/providers': prov(s.prov),
-  recommendations: { results: SHOWS.filter(x => x.id !== s.id).map(x => ({ id: x.id, name: x.name, media_type: 'tv', poster_path: null })) },
+  recommendations: { results: [...SHOWS, TIPS[0], TIPS[1]].filter(x => x.id !== s.id).map(x => short(x)) },
   similar: { results: [] },
 });
 
@@ -25,14 +35,17 @@ export function mock(path: string, params: Record<string, any>) {
     const qq = String(params.query || '').toLowerCase();
     return { results: SHOWS.filter(s => s.name.toLowerCase().includes(qq.split(' ')[0]) || qq.length < 3).map(s => ({ id: s.id, name: s.name, media_type: 'tv', first_air_date: d(-1000), poster_path: null, overview: s.overview })) };
   }
-  if (path.startsWith('/trending') || path.startsWith('/discover')) return { results: SHOWS.map(s => ({ id: s.id, name: s.name, media_type: 'tv', poster_path: null, genre_ids: [10764] })) };
+  if (path === '/search/keyword') return { results: [{ id: 500 + String(params.query).length, name: params.query }] };
+  if (path === '/discover/movie') return { results: [{ id: 21, title: 'Testfilm Weltall', genre_ids: [878, 99], popularity: 30, vote_average: 7.5, vote_count: 100, release_date: d(-40), overview: 'Ein Film im All.' }, { id: 22, title: 'Testfilm Überlang', genre_ids: [80], popularity: 30, vote_average: 7, vote_count: 100, release_date: d(-400) }] };
+  if (path.startsWith('/discover')) return { results: params.with_keywords ? [short(TIPS[2]), short(TIPS[1])] : ALL().map(x => short(x)) };
+  if (path.startsWith('/trending')) return { results: SHOWS.map(s => ({ id: s.id, name: s.name, media_type: 'tv', poster_path: null, genre_ids: [10764] })) };
   if ((m = path.match(/^\/tv\/(\d+)\/season\/(\d+)$/))) {
-    const s = SHOWS.find(x => x.id === +m[1]); const se = s.seasons.find((x: number[]) => x[0] === +m[2]);
+    const s = ALL().find(x => x.id === +m[1]); const se = s.seasons.find((x: number[]) => x[0] === +m[2]);
     // Laufende Staffel: bis lastE ausgestrahlt (letzte vor 2 Tagen), danach ab nextIn wöchentlich.
     const at = (i: number) => s.lastS !== se[0] ? se[2] + i * 7 : i < s.lastE ? -2 - (s.lastE - 1 - i) * 7 : (s.nextIn ?? 7) + (i - s.lastE) * 7;
     return { season_number: se[0], episodes: Array.from({ length: se[1] }, (_, i) => ({ episode_number: i + 1, name: i === 0 ? 'Der Anfang' : `Folge ${i + 1}`, overview: 'Beschreibung der Folge.', air_date: d(at(i)), still_path: null, runtime: 45 })) };
   }
-  if ((m = path.match(/^\/tv\/(\d+)$/))) return tv(SHOWS.find(x => x.id === +m[1]));
-  if ((m = path.match(/^\/movie\/(\d+)$/))) return { id: +m[1], title: 'Testfilm', overview: 'Ein Film.', genres: [], release_date: d(-100), runtime: 100, 'watch/providers': prov(['Disney Plus']), recommendations: { results: [] }, similar: { results: [] } };
+  if ((m = path.match(/^\/tv\/(\d+)$/))) return tv(ALL().find(x => x.id === +m[1]));
+  if ((m = path.match(/^\/movie\/(\d+)$/))) return { id: +m[1], title: +m[1] === 22 ? 'Testfilm Überlang' : +m[1] === 21 ? 'Testfilm Weltall' : 'Testfilm', overview: 'Ein Film.', genres: +m[1] === 21 ? [{ id: 878, name: 'Science Fiction' }] : [], release_date: d(-100), runtime: +m[1] === 22 ? 150 : 100, 'watch/providers': prov(['Disney Plus']), recommendations: { results: [] }, similar: { results: [] } };
   return { results: [] };
 }

@@ -211,7 +211,7 @@ Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
 | **0 – Klickbarer Entwurf** ✅ | Alle Bildschirme mit Beispieldaten auf dem iPhone durchklickbar, Feedback einholen |
 | **1 – Grundgerüst** ✅ | Passwortschutz, Schnellstart, Suche, Detailseite, Listen, Fortschritt, „Wo zu sehen“, echte TMDB-Daten; vorgezogen aus Stufe 2: Neue Folgen, Demnächst, Spoiler-Schutz |
 | **2 – Automatik** ✅ | Kalender-Tab (30 Tage, jede angekündigte Folge), iCal-Abo fürs iPhone (geheimer Link, 120 Tage, aktualisiert sich selbst), fertige Serien kehren bei neuen Folgen nach „Schaue ich“ zurück, Watchlist-Titel bekommen „Neu verfügbar“, sobald sie bei einem deiner Dienste laufen. Die Automatik läuft bei jedem Öffnen, ein Zeitplan ist nicht nötig. |
-| 3 – Tipps | Interessen-Profil, Punktesystem, „Für dich“, ähnliche Titel, „Kann nicht entscheiden“, YouTube zu deinen Themen |
+| **3 – Tipps** ✅ | Punktesystem aus Interessen (Genres, Stimmungen, Themen als TMDB-Schlagwörter, No-Gos als Ausschluss) und deinen Listen (Empfehlungen zu dem, was du schaust), Bonus für deine Dienste; „Für dich“ auf Heute und als eigene Seite mit Begründung, „+ Watchlist“ und „Nicht für mich“; „Kann nicht entscheiden“ mit Zeit, Stimmung und Genre; YouTube-Videos zu deinen Reality-Shows und Themen (optional, YOUTUBE_API_KEY) |
 | 4 – TV-Programm | Anbindung der gewählten Quelle, TV-Bereich auf „Heute“, „Verpasst?“, Sport-Großereignisse |
 | 5 – Abo-Check | Preise, Nutzungsauswertung, monatliche Hinweise |
 

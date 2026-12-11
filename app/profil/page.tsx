@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Header from '@/components/Header';
 import { InterestEditor, ServiceEditor, SpoilerToggle } from '@/components/ProfileEditor';
+import { ResetHidden } from '@/components/TipActions';
 import { getSettings } from '@/lib/db';
 import { PAID, isActive } from '@/lib/services';
 
@@ -18,12 +19,13 @@ export default async function Profil() {
       <section className="sec">
         <div className="set">
           <SpoilerToggle initial={s.spoiler} />
+          <ResetHidden count={(s.hidden || []).length} />
           <Link href="/start" className="sr" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}><span>Schnellstart erneut öffnen</span><span className="cs">›</span></Link>
           <a href="/entwurf/" className="sr" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}><span>Klickbaren Entwurf ansehen</span><span className="cs">›</span></a>
           <form method="post" action="/api/logout" style={{ display: 'contents' }}><button className="sr" style={{ gridTemplateColumns: 'minmax(0,1fr)', color: 'var(--red)' }}>Abmelden</button></form>
         </div>
       </section>
-      <p className="foot-n">Streaminggott · Stufe 1<br />Film- und Seriendaten: TMDB. Diese App nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert. Verfügbarkeit bei Streamingdiensten: JustWatch.</p>
+      <p className="foot-n">Streaminggott · Stufe 3<br />Film- und Seriendaten: TMDB. Diese App nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert. Verfügbarkeit bei Streamingdiensten: JustWatch.</p>
     </>
   );
 }
