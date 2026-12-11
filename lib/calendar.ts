@@ -42,7 +42,7 @@ export async function calendarEvents(tracked: Tracked[], from = 0, to = 30): Pro
 }
 
 /* ---------- iCal (.ics) ---------- */
-const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 function fold(line: string) {
   // Zeilen über 75 Byte umbrechen (RFC 5545), ohne UTF-8-Zeichen zu zerteilen.
   const out: string[] = [];
