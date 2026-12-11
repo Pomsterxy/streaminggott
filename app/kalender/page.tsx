@@ -56,11 +56,13 @@ export default async function Kalender() {
         <div className="card">
           <h3>Im iPhone-Kalender abonnieren</h3>
           <p>Alle Termine deiner Serien und Filme, ihre TV-Ausstrahlungen und große Sportereignisse landen in deinem Kalender und aktualisieren sich von selbst, auch für die nächsten Monate.</p>
+          <p style={{ marginTop: 8 }}>Dazu kommen Erinnerungen: jeden Abend um 18 Uhr „Heute neu“ mit allen neuen Folgen des Tages, sonntags um 18 Uhr die Vorschau auf die kommende Woche und 15 Minuten vor jeder TV-Ausstrahlung deiner Serien.</p>
           {token ? <div className="row2" style={{ marginTop: 12, padding: 0 }}>
             <a href={webcal} className="sm p">Abonnieren</a>
             <CopyLink text={https} />
           </div> : <p style={{ marginTop: 8 }}>Dafür muss in Vercel APP_PASSWORD gesetzt sein.</p>}
           <p className="cs" style={{ marginTop: 10 }}>Falls „Abonnieren“ nichts tut: Link kopieren, dann Einstellungen › Apps › Kalender › Accounts › Account hinzufügen › Andere › Kalenderabo hinzufügen. Gib den Link an niemanden weiter.</p>
+          <p className="cs" style={{ marginTop: 6 }}>Damit die Erinnerungen klingeln: Einstellungen › Apps › Kalender › Accounts › Abonnierte Kalender › Streaminggott, dort „Hinweise entfernen“ ausschalten.</p>
         </div>
       </section>
       <p className="foot-n">Daten: TMDB · Verfügbarkeit: JustWatch · TV-Programm: <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA) · Sporttermine ohne Gewähr</p>
