@@ -1,9 +1,12 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { Suspense } from 'react';
 import Header from '@/components/Header';
+import { getSettings, Settings } from '@/lib/db';
+import type { Tracked } from '@/lib/data';
 import { Poster, SvcTag } from '@/components/Poster';
 import { loadTracked, upcomingOf, mainProvider } from '@/lib/data';
-import { getTips } from '@/lib/tips';
+import { getTipsCached } from '@/lib/tips';
 import { schedule } from '@/lib/tvmaze';
 import { rateAirings } from '@/lib/tv';
 import { sportBetween } from '@/lib/sport';
@@ -17,10 +20,26 @@ import { rel, dayNum, longToday, dayDiff } from '@/lib/date';
 export const dynamic = 'force-dynamic';
 
 export default async function Heute() {
+  // Nur die Einstellungen vorab (eine schnelle Abfrage), alles andere erscheint Stück für Stück.
+  let settings: Settings;
+  try { settings = await getSettings(); }
+  catch (e: any) { return <><Header title="Heute" sub={longToday()} /><div className="err">{e.message}</div></>; }
+  if (!settings.quickstartDone) redirect('/start');
+  return (
+    <>
+      <Header title="Heute" sub={longToday()} />
+      <Suspense fallback={<Skel />}><Main /></Suspense>
+      <p className="foot-n">Daten: TMDB · Verfügbarkeit: JustWatch · TV: TVmaze (CC BY-SA)</p>
+    </>
+  );
+}
+
+const Skel = ({ rows = 2 }: { rows?: number }) => <div className="skel" aria-busy="true" aria-label="Lädt">{Array.from({ length: rows }, (_, i) => <div key={i} />)}</div>;
+
+async function Main() {
   let data;
   try { data = await loadTracked(); }
-  catch (e: any) { return <><Header title="Heute" sub={longToday()} /><div className="err">{e.message}</div></>; }
-  if (!data.settings.quickstartDone) redirect('/start');
+  catch (e: any) { return <div className="err">{e.message}</div>; }
   const { tracked, error } = data;
   const neu = tracked.filter(t => t.it.list === 'watching' && t.p && t.p.unseen > 0)
     .sort((a, b) => (b.p!.lastAir || '').localeCompare(a.p!.lastAir || ''));
@@ -28,24 +47,8 @@ export default async function Heute() {
   const frei = tracked.filter(t => t.it.list === 'watch' && t.it.avail_since && dayDiff(t.it.avail_since) >= -14)
     .sort((a, b) => b.it.avail_since!.localeCompare(a.it.avail_since!));
   const zurueck = tracked.filter(t => t.auto === 'zurück');
-  const [tips, airings] = await Promise.all([
-    getTips(data.settings, tracked, 10).catch(() => []),
-    schedule(todayDE()).catch(() => null),
-  ]);
-  // Heute im TV: noch nicht vorbei, nach Relevanz, dann Uhrzeit.
-  const tv = airings ? rateAirings(airings, tracked, data.settings)
-    .filter(a => a.score > 0 && Date.parse(a.stamp) + a.runtime * 60000 > Date.now())
-    .sort((a, b) => b.score - a.score || a.stamp.localeCompare(b.stamp)).slice(0, 6)
-    .sort((a, b) => a.stamp.localeCompare(b.stamp)) : [];
-  const in7 = new Date(Date.parse(todayDE() + 'T12:00:00Z') + 7 * 864e5).toISOString().slice(0, 10);
-  const sport = sportBetween(todayDE(), in7);
-  // Monatlicher Hinweis: in der ersten Woche des Monats immer, sonst nur bei kaum genutzten Abos.
-  const abo = await aboCheck(tracked, data.settings, data.items).catch(() => null);
-  const firstWeek = Number(todayDE().slice(8, 10)) <= 7;
-  const showAbo = abo && abo.rows.length > 0 && (firstWeek || abo.idle.length > 0) && abo.knownDays >= 14;
   return (
     <>
-      <Header title="Heute" sub={longToday()} />
       {error && <div className="err">{error}</div>}
       {zurueck.length > 0 && <div className="card" style={{ marginTop: 8 }}><p>{zurueck.map(t => t.it.title).join(', ')} {zurueck.length === 1 ? 'hat' : 'haben'} neue Folgen und {zurueck.length === 1 ? 'ist' : 'sind'} zurück in „Schaue ich“.</p></div>}
       <section className="sec" style={{ marginTop: 8 }}>
@@ -67,24 +70,9 @@ export default async function Heute() {
       </section>
       <section className="sec">
         <div className="sh"><h2>Heute im TV</h2><Link href="/tv" className="tag" style={{ fontSize: 15 }}>Programm</Link></div>
-        {tv.length ? tv.map(a => <TvRow key={a.id} a={a} />) : <p className="note">{airings ? 'Heute Abend läuft nichts, was zu deinen Interessen passt.' : 'Das TV-Programm ist gerade nicht erreichbar.'} <Link href="/tv?d=v" className="tag">Verpasst?</Link></p>}
-        {sport.length > 0 && <div className="card" style={{ marginTop: 10 }}><h3>🏆 Sport</h3><p>{sport.map(e => {
-          const h = (e.highlights || []).find(x => x.date >= todayDE() && x.date <= in7);
-          const running = e.from <= todayDE();
-          return `${e.name}: ${h ? `${h.name.replace(e.name.split(' ')[0] + ': ', '')} ${rel(h.date)}${h.time ? ` ${h.time} Uhr` : ''}` : running ? `läuft bis ${dayNum(e.to)}` : `ab ${rel(e.from)}`}${(h?.tv || e.tv) ? ` (${h?.tv || e.tv})` : ''}`;
-        }).join(' · ')}</p></div>}
+        <Suspense fallback={<Skel rows={3} />}><TvToday tracked={tracked} settings={data.settings} /></Suspense>
       </section>
-      {tips.length > 0 && <section className="sec">
-        <div className="sh"><h2>Für dich</h2><Link href="/tipps" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
-        <div className="car">{tips.map(x => (
-          <Link key={x.type + x.id} href={`/titel/${x.type}/${x.id}`} className="pc">
-            <Poster path={x.poster} title={x.title} />
-            <div className="ct">{x.title}</div>
-            <div className="cs" style={{ fontSize: 12.5 }}>{x.reasons[0]}</div>
-            {x.provider && <SvcTag name={x.provider.name} color={x.provider.color} />}
-          </Link>))}
-        </div>
-      </section>}
+      <Suspense fallback={<section className="sec"><div className="sh"><h2>Für dich</h2></div><Skel /></section>}><TipsRow tracked={tracked} settings={data.settings} /></Suspense>
       <section className="sec">
         <div className="sh"><h2>Demnächst</h2><small>14 Tage</small></div>
         <div className="dl">{bald.length ? bald.map(u => (
@@ -106,12 +94,60 @@ export default async function Heute() {
             </Link>);
         })}</div>
       </section>}
-{showAbo && <section className="sec">
-        <Link href="/abo" className="card" style={{ display: 'block' }}><h3>Abo-Check{firstWeek ? ` für ${new Date().toLocaleDateString('de-DE', { month: 'long', timeZone: 'Europe/Berlin' })}` : ''}</h3>
-          <p>{eur(abo!.total)} im Monat für {abo!.rows.length} {abo!.rows.length === 1 ? 'Abo' : 'Abos'}.{abo!.idle.length ? ` Kaum genutzt: ${abo!.idle.map(r => r.name).join(', ')}. Spart ${eur(abo!.idleSum)} im Monat.` : ' Alle werden genutzt.'} <span className="tag">Ansehen ›</span></p></Link>
-      </section>}
+      <Suspense fallback={null}><AboCard tracked={tracked} settings={data.settings} items={data.items} /></Suspense>
       {tracked.length === 0 && <section className="sec"><div className="row2"><Link href="/suche" className="sm p">Serie suchen</Link><Link href="/start" className="sm">Schnellstart</Link></div></section>}
-      <p className="foot-n">Daten: TMDB · Verfügbarkeit: JustWatch · TV: TVmaze (CC BY-SA)</p>
     </>
+  );
+}
+
+async function TvToday({ tracked, settings }: { tracked: Tracked[]; settings: Settings }) {
+  const airings = await schedule(todayDE()).catch(() => null);
+  // Heute im TV: noch nicht vorbei, nach Relevanz, dann Uhrzeit.
+  const tv = airings ? rateAirings(airings, tracked, settings)
+    .filter(a => a.score > 0 && Date.parse(a.stamp) + a.runtime * 60000 > Date.now())
+    .sort((a, b) => b.score - a.score || a.stamp.localeCompare(b.stamp)).slice(0, 6)
+    .sort((a, b) => a.stamp.localeCompare(b.stamp)) : [];
+  const in7 = new Date(Date.parse(todayDE() + 'T12:00:00Z') + 7 * 864e5).toISOString().slice(0, 10);
+  const sport = sportBetween(todayDE(), in7);
+  return (
+    <>
+      {tv.length ? tv.map(a => <TvRow key={a.id} a={a} />) : <p className="note">{airings ? 'Heute Abend läuft nichts, was zu deinen Interessen passt.' : 'Das TV-Programm ist gerade nicht erreichbar.'} <Link href="/tv?d=v" className="tag">Verpasst?</Link></p>}
+      {sport.length > 0 && <div className="card" style={{ marginTop: 10 }}><h3>🏆 Sport</h3><p>{sport.map(e => {
+        const h = (e.highlights || []).find(x => x.date >= todayDE() && x.date <= in7);
+        const running = e.from <= todayDE();
+        return `${e.name}: ${h ? `${h.name.replace(e.name.split(' ')[0] + ': ', '')} ${rel(h.date)}${h.time ? ` ${h.time} Uhr` : ''}` : running ? `läuft bis ${dayNum(e.to)}` : `ab ${rel(e.from)}`}${(h?.tv || e.tv) ? ` (${h?.tv || e.tv})` : ''}`;
+      }).join(' · ')}</p></div>}
+    </>
+  );
+}
+
+async function TipsRow({ tracked, settings }: { tracked: Tracked[]; settings: Settings }) {
+  const tips = (await getTipsCached(settings, tracked, 40).catch(() => [])).slice(0, 10);
+  if (!tips.length) return null;
+  return (
+    <section className="sec">
+      <div className="sh"><h2>Für dich</h2><Link href="/tipps" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
+      <div className="car">{tips.map(x => (
+        <Link key={x.type + x.id} href={`/titel/${x.type}/${x.id}`} className="pc">
+          <Poster path={x.poster} title={x.title} />
+          <div className="ct">{x.title}</div>
+          <div className="cs" style={{ fontSize: 12.5 }}>{x.reasons[0]}</div>
+          {x.provider && <SvcTag name={x.provider.name} color={x.provider.color} />}
+        </Link>))}
+      </div>
+    </section>
+  );
+}
+
+async function AboCard({ tracked, settings, items }: { tracked: Tracked[]; settings: Settings; items: any[] }) {
+  // Monatlicher Hinweis: in der ersten Woche des Monats immer, sonst nur bei kaum genutzten Abos.
+  const abo = await aboCheck(tracked, settings, items).catch(() => null);
+  const firstWeek = Number(todayDE().slice(8, 10)) <= 7;
+  if (!abo || !abo.rows.length || !(firstWeek || abo.idle.length) || abo.knownDays < 14) return null;
+  return (
+    <section className="sec">
+      <Link href="/abo" className="card" style={{ display: 'block' }}><h3>Abo-Check{firstWeek ? ` für ${new Date().toLocaleDateString('de-DE', { month: 'long', timeZone: 'Europe/Berlin' })}` : ''}</h3>
+        <p>{eur(abo.total)} im Monat für {abo.rows.length} {abo.rows.length === 1 ? 'Abo' : 'Abos'}.{abo.idle.length ? ` Kaum genutzt: ${abo.idle.map(r => r.name).join(', ')}. Spart ${eur(abo.idleSum)} im Monat.` : ' Alle werden genutzt.'} <span className="tag">Ansehen ›</span></p></Link>
+    </section>
   );
 }

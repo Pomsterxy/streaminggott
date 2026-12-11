@@ -160,3 +160,9 @@ h2{font-size:22px;letter-spacing:-.01em;margin:0;font-weight:700}
 .abl{display:flex;flex-direction:column;gap:10px;padding:0 18px}
 .abr{padding:14px;border-radius:14px;background:var(--s1)}
 .abh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+/* Platzhalter beim Laden */
+@keyframes sgpulse{0%,100%{opacity:.55}50%{opacity:1}}
+.skl{border-radius:8px;background:var(--s2);animation:sgpulse 1.4s ease-in-out infinite}
+.skel{display:flex;flex-direction:column;gap:12px;padding:8px 18px}
+.skel>div{height:72px;border-radius:12px;background:var(--s1);animation:sgpulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.skl,.skel>div{animation:none}}

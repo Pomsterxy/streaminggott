@@ -1,4 +1,6 @@
 // Tipps nach deinen Interessen – ohne KI, mit einem nachvollziehbaren Punktesystem.
+import { unstable_cache } from 'next/cache';
+import { createHash } from 'crypto';
 import { tmdb, getTitle, titleOf, yearOf } from './tmdb';
 import { mapProviders, Provider } from './services';
 import { todayDE, dayDiff } from './date';
@@ -159,4 +161,16 @@ export async function getTips(settings: Settings, tracked: Tracked[], limit = 30
     return { type: c.type, id: c.id, title: c.title, year: c.year, poster: c.poster, backdrop: c.backdrop, genreIds: c.genreIds, score: Math.round(c.score * 10) / 10, reasons, provider, runtime, overview: c.overview } as Tip;
   }));
   return out.filter((x): x is Tip => !!x).sort((a, b) => b.score - a.score).slice(0, limit);
+}
+
+/**
+ * Wie getTips, aber das fertige Ergebnis wird 6 Stunden gespeichert.
+ * Neu berechnet wird früher, sobald sich Interessen, Dienste, ausgeblendete Tipps oder deine Listen ändern.
+ */
+export function getTipsCached(settings: Settings, tracked: Tracked[], limit = 30): Promise<Tip[]> {
+  const sig = createHash('sha1').update(JSON.stringify([
+    settings.interests, settings.services, settings.hidden, limit, todayDE(),
+    tracked.map(t => `${t.it.media_type}-${t.it.tmdb_id}-${t.it.list}`).sort(),
+  ])).digest('hex');
+  return unstable_cache(() => getTips(settings, tracked, limit), ['tips-v1', sig], { revalidate: 6 * 3600 })();
 }

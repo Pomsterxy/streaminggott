@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
+import Diag from '@/components/Diag';
 import Header from '@/components/Header';
 import { InterestEditor, ServiceEditor, SpoilerToggle } from '@/components/ProfileEditor';
 import { ResetHidden } from '@/components/TipActions';
@@ -26,6 +28,7 @@ export default async function Profil() {
           <form method="post" action="/api/logout" style={{ display: 'contents' }}><button className="sr" style={{ gridTemplateColumns: 'minmax(0,1fr)', color: 'var(--red)' }}>Abmelden</button></form>
         </div>
       </section>
+      <section className="sec"><div className="sh"><h2>Ladezeiten</h2></div><Suspense fallback={<p className="note">Misst …</p>}><Diag /></Suspense></section>
       <p className="foot-n">Streaminggott · Stufe 5<br />Film- und Seriendaten: TMDB. Diese App nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert. Verfügbarkeit bei Streamingdiensten: JustWatch. TV-Programm: TVmaze (CC BY-SA).</p>
     </>
   );

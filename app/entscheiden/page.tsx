@@ -1,7 +1,7 @@
 import Header from '@/components/Header';
 import Decide from '@/components/Decide';
 import { loadTracked } from '@/lib/data';
-import { getTips } from '@/lib/tips';
+import { getTipsCached } from '@/lib/tips';
 import { decideOptions } from '@/lib/decide';
 import { GENRES, MOODS } from '@/lib/interests';
 
@@ -11,8 +11,8 @@ export default async function Entscheiden() {
   let data;
   try { data = await loadTracked(); }
   catch (e: any) { return <><Header title="Kann nicht entscheiden" /><div className="err">{e.message}</div></>; }
-  const tips = await getTips(data.settings, data.tracked, 25).catch(() => []);
-  const options = decideOptions(data.tracked, tips);
+  const tips = await getTipsCached(data.settings, data.tracked, 40).catch(() => []);
+  const options = decideOptions(data.tracked, tips.slice(0, 25));
   // Deine Stimmungen und Genres zuerst, die übrigen dahinter.
   const order = (all: string[], mine: string[]) => [...all.filter(x => mine.includes(x)), ...all.filter(x => !mine.includes(x))];
   const moods = order(MOODS, data.settings.interests.m).filter(m => options.some(o => o.moods.includes(m)));

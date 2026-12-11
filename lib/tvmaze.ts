@@ -1,4 +1,5 @@
 // TV-Programm aus TVmaze (frei, ohne Schlüssel; Daten unter CC BY-SA, Quelle muss genannt werden).
+import { unstable_cache } from 'next/cache';
 import { todayDE, dayDiff } from './date';
 
 export type Airing = {
@@ -22,17 +23,21 @@ function toAiring(x: any): Airing | null {
   };
 }
 
-/** Programm eines Tages in Deutschland, nach Uhrzeit sortiert. */
-export async function schedule(date: string): Promise<Airing[]> {
+async function loadDay(date: string): Promise<Airing[]> {
   let raw: any[];
   if (process.env.TMDB_MOCK === '1') raw = (await import('./mock')).mockSchedule(date);
   else {
-    const past = dayDiff(date) < 0;
-    const r = await fetch(`https://api.tvmaze.com/schedule?country=DE&date=${date}`, { next: { revalidate: past ? 86400 : 3 * 3600 } });
+    // Die Rohdaten sind groß; gespeichert wird nur die schlanke Fassung (siehe schedule).
+    const r = await fetch(`https://api.tvmaze.com/schedule?country=DE&date=${date}`, { cache: 'no-store' });
     if (!r.ok) throw new Error(`TV-Programm nicht erreichbar (TVmaze ${r.status}).`);
     raw = await r.json();
   }
   return raw.map(toAiring).filter((a): a is Airing => !!a).sort((a, b) => a.stamp.localeCompare(b.stamp) || a.channel.localeCompare(b.channel));
+}
+
+/** Programm eines Tages in Deutschland, nach Uhrzeit sortiert (3 Stunden gespeichert, vergangene Tage 1 Tag). */
+export function schedule(date: string): Promise<Airing[]> {
+  return unstable_cache(() => loadDay(date), ['tvmaze-v1', date], { revalidate: dayDiff(date) < 0 ? 86400 : 3 * 3600 })();
 }
 
 /** Mehrere Tage ab heute (offset 0) bzw. zurück (negativ). Fehler einzelner Tage werden übergangen. */

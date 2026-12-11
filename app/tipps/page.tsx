@@ -5,7 +5,7 @@ import TipActions from '@/components/TipActions';
 import { VideoRow } from '@/components/Videos';
 import { IDice as DiceIcon } from '@/components/icons';
 import { loadTracked } from '@/lib/data';
-import { getTips } from '@/lib/tips';
+import { getTipsCached } from '@/lib/tips';
 import { getVideos } from '@/lib/youtube';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +17,7 @@ export default async function Tipps({ searchParams }: { searchParams: Promise<{ 
   try { data = await loadTracked(); }
   catch (e: any) { return <><Header title="Für dich" /><div className="err">{e.message}</div></>; }
   const [tips, videos] = await Promise.all([
-    getTips(data.settings, data.tracked, 40).catch(() => []),
+    getTipsCached(data.settings, data.tracked, 40).catch(() => []),
     getVideos(data.settings, data.tracked).catch(() => []),
   ]);
   const list = tips.filter(x => t === 'alle' || x.type === t);
