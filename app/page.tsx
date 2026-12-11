@@ -9,6 +9,7 @@ import { rateAirings } from '@/lib/tv';
 import { sportBetween } from '@/lib/sport';
 import { todayDE } from '@/lib/date';
 import TvRow from '@/components/TvRow';
+import { aboCheck, eur } from '@/lib/abo';
 import { IDice } from '@/components/icons';
 import { img } from '@/lib/img';
 import { rel, dayNum, longToday, dayDiff } from '@/lib/date';
@@ -38,6 +39,10 @@ export default async function Heute() {
     .sort((a, b) => a.stamp.localeCompare(b.stamp)) : [];
   const in7 = new Date(Date.parse(todayDE() + 'T12:00:00Z') + 7 * 864e5).toISOString().slice(0, 10);
   const sport = sportBetween(todayDE(), in7);
+  // Monatlicher Hinweis: in der ersten Woche des Monats immer, sonst nur bei kaum genutzten Abos.
+  const abo = await aboCheck(tracked, data.settings, data.items).catch(() => null);
+  const firstWeek = Number(todayDE().slice(8, 10)) <= 7;
+  const showAbo = abo && abo.rows.length > 0 && (firstWeek || abo.idle.length > 0) && abo.knownDays >= 14;
   return (
     <>
       <Header title="Heute" sub={longToday()} />
@@ -101,9 +106,10 @@ export default async function Heute() {
             </Link>);
         })}</div>
       </section>}
-      <section className="sec">
-        <div className="card"><h3>Noch im Aufbau</h3><p>Der Abo-Check kommt in der nächsten Stufe.</p></div>
-      </section>
+{showAbo && <section className="sec">
+        <Link href="/abo" className="card" style={{ display: 'block' }}><h3>Abo-Check{firstWeek ? ` für ${new Date().toLocaleDateString('de-DE', { month: 'long', timeZone: 'Europe/Berlin' })}` : ''}</h3>
+          <p>{eur(abo!.total)} im Monat für {abo!.rows.length} {abo!.rows.length === 1 ? 'Abo' : 'Abos'}.{abo!.idle.length ? ` Kaum genutzt: ${abo!.idle.map(r => r.name).join(', ')}. Spart ${eur(abo!.idleSum)} im Monat.` : ' Alle werden genutzt.'} <span className="tag">Ansehen ›</span></p></Link>
+      </section>}
       {tracked.length === 0 && <section className="sec"><div className="row2"><Link href="/suche" className="sm p">Serie suchen</Link><Link href="/start" className="sm">Schnellstart</Link></div></section>}
       <p className="foot-n">Daten: TMDB · Verfügbarkeit: JustWatch · TV: TVmaze (CC BY-SA)</p>
     </>

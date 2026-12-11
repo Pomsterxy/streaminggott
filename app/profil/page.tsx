@@ -15,7 +15,8 @@ export default async function Profil() {
     <>
       <Header title="Profil" sub="Interessen, Dienste und Einstellungen" />
       <section className="sec" style={{ marginTop: 6 }}><div className="sh"><h2>Deine Interessen</h2></div><InterestEditor initial={s.interests} /></section>
-      <section className="sec"><div className="sh"><h2>Deine Dienste</h2><small>Preis pro Monat</small></div><ServiceEditor services={services} /></section>
+      <section className="sec"><div className="sh"><h2>Deine Dienste</h2><small>Preis pro Monat</small></div><ServiceEditor services={services} />
+        <div className="set" style={{ marginTop: 10 }}><Link href="/abo" className="sr" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}><span>Abo-Check: lohnen sich deine Abos?</span><span className="cs">›</span></Link></div></section>
       <section className="sec">
         <div className="set">
           <SpoilerToggle initial={s.spoiler} />
@@ -25,7 +26,7 @@ export default async function Profil() {
           <form method="post" action="/api/logout" style={{ display: 'contents' }}><button className="sr" style={{ gridTemplateColumns: 'minmax(0,1fr)', color: 'var(--red)' }}>Abmelden</button></form>
         </div>
       </section>
-      <p className="foot-n">Streaminggott · Stufe 3<br />Film- und Seriendaten: TMDB. Diese App nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert. Verfügbarkeit bei Streamingdiensten: JustWatch.</p>
+      <p className="foot-n">Streaminggott · Stufe 5<br />Film- und Seriendaten: TMDB. Diese App nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert. Verfügbarkeit bei Streamingdiensten: JustWatch. TV-Programm: TVmaze (CC BY-SA).</p>
     </>
   );
 }

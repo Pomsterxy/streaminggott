@@ -122,3 +122,13 @@ export async function patchItem(type: string, id: number, f: { list?: string; ai
   await q(`UPDATE items SET ${cols.map((c, i) => `${c} = $${i + 3}`).join(', ')} WHERE media_type = $1 AND tmdb_id = $2`,
     [type, id, ...cols.map(c => (f as any)[c])]);
 }
+
+/** Geschaute Folgen der letzten Tage pro Serie. Massen-Markierungen ("bis hier gesehen", Automatik) zählen nicht. */
+export async function seenRecently(days = 30): Promise<Map<number, number>> {
+  const r = await q<{ tmdb_id: number; n: string }>(`
+    SELECT tmdb_id, count(*) AS n FROM seen s
+    WHERE seen_at > now() - make_interval(days => $1::int)
+      AND (SELECT count(*) FROM seen x WHERE x.tmdb_id = s.tmdb_id AND x.seen_at = s.seen_at) <= 3
+    GROUP BY tmdb_id`, [days]);
+  return new Map(r.map(x => [x.tmdb_id, Number(x.n)]));
+}

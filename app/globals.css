@@ -153,3 +153,10 @@ h2{font-size:22px;letter-spacing:-.01em;margin:0;font-weight:700}
 .live{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--red);color:#fff;padding:2px 6px;border-radius:5px}
 .tvf{margin-top:12px}
 .tvf .seg a{font-size:13px}
+/* Stufe 5: Abo-Check */
+.abs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.abs b{display:block;font-size:19px}
+.abs span{font-size:12px;color:var(--mut)}
+.abl{display:flex;flex-direction:column;gap:10px;padding:0 18px}
+.abr{padding:14px;border-radius:14px;background:var(--s1)}
+.abh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
