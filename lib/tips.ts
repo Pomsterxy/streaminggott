@@ -1,5 +1,6 @@
 // Tipps nach deinen Interessen – ohne KI, mit einem nachvollziehbaren Punktesystem.
-import { unstable_cache } from 'next/cache';
+import { after } from 'next/server';
+import { getComputed, setComputed } from './db';
 import { createHash } from 'crypto';
 import { tmdb, getTitle, titleOf, yearOf } from './tmdb';
 import { mapProviders, Provider } from './services';
@@ -189,13 +190,25 @@ export async function getTips(settings: Settings, tracked: Tracked[], limit = 30
 }
 
 /**
- * Wie getTips, aber das fertige Ergebnis wird 6 Stunden gespeichert.
- * Neu berechnet wird früher, sobald sich Interessen, Dienste, ausgeblendete Tipps oder deine Listen ändern.
+ * Wie getTips, aber sofort: Das letzte Ergebnis liegt in der Datenbank.
+ * Passt es nicht mehr (Interessen, Dienste, Listen geändert oder älter als 6 Stunden), wird es trotzdem
+ * gezeigt – ohne Titel aus deinen Listen und ohne ausgeblendete – und im Hintergrund neu berechnet.
+ * Nur beim allerersten Mal muss gewartet werden.
  */
-export function getTipsCached(settings: Settings, tracked: Tracked[], limit = 30): Promise<Tip[]> {
+const running = new Set<string>();
+export async function getTipsCached(settings: Settings, tracked: Tracked[], limit = 40): Promise<Tip[]> {
   const sig = createHash('sha1').update(JSON.stringify([
-    settings.interests, settings.services, settings.hidden, settings.trashFocus, limit, todayDE(),
+    settings.interests, settings.services, settings.hidden, settings.trashFocus, todayDE(),
     tracked.map(t => `${t.it.media_type}-${t.it.tmdb_id}-${t.it.list}`).sort(),
   ])).digest('hex');
-  return unstable_cache(() => getTips(settings, tracked, limit), ['tips-v2', sig], { revalidate: 6 * 3600 })();
+  const key = 'tips-v3';
+  const row = await getComputed<Tip[]>(key).catch(() => null);
+  const compute = async () => { const t = await getTips(settings, tracked, 40); await setComputed(key, sig, t).catch(() => {}); return t; };
+  if (row && row.sig === sig && row.age < 6 * 3600) return row.data.slice(0, limit);
+  if (row) {
+    if (!running.has(sig)) { running.add(sig); after(async () => { try { await compute(); } finally { running.delete(sig); } }); }
+    const skip = new Set([...tracked.map(t => `${t.it.media_type}-${t.it.tmdb_id}`), ...(settings.hidden || [])]);
+    return row.data.filter(x => !skip.has(`${x.type}-${x.id}`)).slice(0, limit);
+  }
+  return (await compute()).slice(0, limit);
 }

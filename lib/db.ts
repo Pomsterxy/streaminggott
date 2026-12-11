@@ -40,6 +40,13 @@ async function init() {
     ALTER TABLE items ADD COLUMN IF NOT EXISTS aired integer;
     ALTER TABLE items ADD COLUMN IF NOT EXISTS prov text[];
     ALTER TABLE items ADD COLUMN IF NOT EXISTS avail_since date;
+    -- Vorberechnete Ergebnisse (z. B. Tipps), damit Seiten sofort laden
+    CREATE TABLE IF NOT EXISTS computed (
+      key text PRIMARY KEY,
+      sig text NOT NULL,
+      data jsonb NOT NULL,
+      updated_at timestamptz NOT NULL DEFAULT now()
+    );
   `);
 }
 
@@ -133,4 +140,21 @@ export async function seenRecently(days = 30): Promise<Map<number, number>> {
       AND (SELECT count(*) FROM seen x WHERE x.tmdb_id = s.tmdb_id AND x.seen_at = s.seen_at) <= 3
     GROUP BY tmdb_id`, [days]);
   return new Map(r.map(x => [x.tmdb_id, Number(x.n)]));
+}
+
+/* ---------- Vorberechnete Ergebnisse ---------- */
+export async function getComputed<T = any>(key: string): Promise<{ sig: string; data: T; age: number } | null> {
+  const r = await q<{ sig: string; data: T; age: number }>(`SELECT sig, data, EXTRACT(EPOCH FROM now() - updated_at)::float AS age FROM computed WHERE key = $1`, [key]);
+  return r[0] || null;
+}
+export async function setComputed(key: string, sig: string, data: any) {
+  await q(`INSERT INTO computed (key, sig, data, updated_at) VALUES ($1, $2, $3, now())
+           ON CONFLICT (key) DO UPDATE SET sig = EXCLUDED.sig, data = EXCLUDED.data, updated_at = now()`, [key, sig, JSON.stringify(data)]);
+}
+/** Alle gesehenen Folgen auf einmal (eine Abfrage). */
+export async function getSeenAll(): Promise<Map<number, Set<string>>> {
+  const m = new Map<number, Set<string>>();
+  const r = await q<{ tmdb_id: number; season: number; episode: number }>('SELECT tmdb_id, season, episode FROM seen');
+  r.forEach(x => { if (!m.has(x.tmdb_id)) m.set(x.tmdb_id, new Set()); m.get(x.tmdb_id)!.add(`${x.season}-${x.episode}`); });
+  return m;
 }
