@@ -4,7 +4,7 @@ import Header from '@/components/Header';
 import { Poster, SvcTag } from '@/components/Poster';
 import { loadTracked, upcomingOf, mainProvider } from '@/lib/data';
 import { img } from '@/lib/img';
-import { rel, dayNum, longToday } from '@/lib/date';
+import { rel, dayNum, longToday, dayDiff } from '@/lib/date';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,10 +17,14 @@ export default async function Heute() {
   const neu = tracked.filter(t => t.it.list === 'watching' && t.p && t.p.unseen > 0)
     .sort((a, b) => (b.p!.lastAir || '').localeCompare(a.p!.lastAir || ''));
   const bald = upcomingOf(tracked, 14);
+  const frei = tracked.filter(t => t.it.list === 'watch' && t.it.avail_since && dayDiff(t.it.avail_since) >= -14)
+    .sort((a, b) => b.it.avail_since!.localeCompare(a.it.avail_since!));
+  const zurueck = tracked.filter(t => t.auto === 'zurück');
   return (
     <>
       <Header title="Heute" sub={longToday()} />
       {error && <div className="err">{error}</div>}
+      {zurueck.length > 0 && <div className="card" style={{ marginTop: 8 }}><p>{zurueck.map(t => t.it.title).join(', ')} {zurueck.length === 1 ? 'hat' : 'haben'} neue Folgen und {zurueck.length === 1 ? 'ist' : 'sind'} zurück in „Schaue ich“.</p></div>}
       <section className="sec" style={{ marginTop: 8 }}>
         <div className="sh"><h2>Neue Folgen</h2>{neu.length > 0 && <small>{neu.length} {neu.length === 1 ? 'Serie' : 'Serien'}</small>}</div>
         {neu.length ? <div className="car">{neu.map(t => {
@@ -43,8 +47,21 @@ export default async function Heute() {
             <div><div className="ct" style={{ margin: 0 }}>{u.t.it.title}</div><div className="cs">{u.label}{mainProvider(u.t) ? ` · ${mainProvider(u.t)!.name}` : ''}</div></div>
           </Link>)) : <p className="note" style={{ padding: 0 }}>In den nächsten 14 Tagen ist nichts angekündigt.</p>}</div>
       </section>
+      {frei.length > 0 && <section className="sec">
+        <div className="sh"><h2>Neu verfügbar</h2><small>aus deiner Watchlist</small></div>
+        <div className="car">{frei.map(t => {
+          const pr = t.prov.find(p => p.own) || mainProvider(t);
+          return (
+            <Link key={t.it.media_type + t.it.tmdb_id} href={`/titel/${t.it.media_type}/${t.it.tmdb_id}`} className="pc">
+              <Poster path={t.it.poster} title={t.it.title} />
+              <div className="ct">{t.it.title}</div>
+              <div className="cs">seit {rel(t.it.avail_since!)}</div>
+              {pr && <SvcTag name={pr.name} color={pr.color} />}
+            </Link>);
+        })}</div>
+      </section>}
       <section className="sec">
-        <div className="card"><h3>Noch im Aufbau</h3><p>Heute im TV, Tipps nach deinen Interessen, Kalender-Abo und Abo-Check kommen in den nächsten Stufen.</p></div>
+        <div className="card"><h3>Noch im Aufbau</h3><p>Tipps nach deinen Interessen, das TV-Programm und der Abo-Check kommen in den nächsten Stufen. Den Kalender mit Abo fürs iPhone findest du unten im neuen Tab.</p></div>
       </section>
       {tracked.length === 0 && <section className="sec"><div className="row2"><Link href="/suche" className="sm p">Serie suchen</Link><Link href="/start" className="sm">Schnellstart</Link></div></section>}
       <p className="foot-n">Daten: TMDB · Verfügbarkeit: JustWatch</p>

@@ -18,6 +18,7 @@ function Row({ t }: { t: Tracked }) {
         <div className="ct" style={{ margin: 0 }}>{t.it.title}</div>
         <div className="cs">{!t.d ? 'Daten nicht geladen' : t.it.media_type === 'movie' ? `Film${t.d.runtime ? ` · ${t.d.runtime} Min` : ''}` : p?.next ? `Weiter: S${p.next.season} F${p.next.episode}${p.unseen > 1 ? ` · ${p.unseen} ungesehen` : ''}` : p?.upcoming ? `Nächste Folge ${rel(p.upcoming.air_date)}` : 'Alles gesehen'}</div>
         {pr && <SvcTag name={pr.name} color={pr.color} />}
+        {t.it.list === 'watch' && t.it.avail_since && <span className="tag" style={{ marginLeft: 8 }}>Neu verfügbar</span>}
         {p && p.total > 0 && t.it.list === 'watching' && <><div className="bar"><b style={{ width: `${pct}%` }} /></div><div className="cs" style={{ fontSize: 12, marginTop: 4 }}>{p.seen} von {p.total} ausgestrahlten Folgen gesehen</div></>}
       </Link>
       {t.it.list === 'watching' && p?.next ? <NextCheck id={t.it.tmdb_id} season={p.next.season} episode={p.next.episode} /> : <span />}

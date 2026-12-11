@@ -1,4 +1,7 @@
-import { Pool } from 'pg';
+import { Pool, types } from 'pg';
+
+// Datumsspalten als 'JJJJ-MM-TT'-Text lesen, nicht als Date-Objekt.
+types.setTypeParser(1082, v => v);
 
 // Eine Verbindung pro Server-Instanz (Neon über Vercel: DATABASE_URL bzw. POSTGRES_URL).
 const g = globalThis as any;
@@ -33,6 +36,10 @@ async function init() {
       id integer PRIMARY KEY DEFAULT 1,
       data jsonb NOT NULL DEFAULT '{}'::jsonb
     );
+    -- Stufe 2: Merker für die Automatik
+    ALTER TABLE items ADD COLUMN IF NOT EXISTS aired integer;
+    ALTER TABLE items ADD COLUMN IF NOT EXISTS prov text[];
+    ALTER TABLE items ADD COLUMN IF NOT EXISTS avail_since date;
   `);
 }
 
@@ -71,7 +78,10 @@ export async function patchSettings(patch: Partial<Settings>) {
 }
 
 /* ---------- Listen ---------- */
-export type Item = { media_type: 'tv' | 'movie'; tmdb_id: number; list: 'watching' | 'watch' | 'done'; title: string; poster: string | null; added_at: string };
+export type Item = { media_type: 'tv' | 'movie'; tmdb_id: number; list: 'watching' | 'watch' | 'done'; title: string; poster: string | null; added_at: string;
+  /** Zahl ausgestrahlter Folgen beim letzten Abgleich */ aired?: number | null;
+  /** Anbieter-Schlüssel beim letzten Abgleich */ prov?: string[] | null;
+  /** Seit wann bei einem deiner Dienste (nur Watchlist) */ avail_since?: string | null };
 export const getItems = () => q<Item>('SELECT * FROM items ORDER BY added_at DESC');
 export async function getItem(type: string, id: number) {
   return (await q<Item>('SELECT * FROM items WHERE media_type = $1 AND tmdb_id = $2', [type, id]))[0] || null;
@@ -102,3 +112,11 @@ export async function markSeen(id: number, eps: [number, number][]) {
     [id, eps.map(x => x[0]), eps.map(x => x[1])]);
 }
 export const unmarkSeen = (id: number, s: number, e: number) => q('DELETE FROM seen WHERE tmdb_id = $1 AND season = $2 AND episode = $3', [id, s, e]);
+
+/** Merker der Automatik speichern (nur gesetzte Felder). */
+export async function patchItem(type: string, id: number, f: { list?: string; aired?: number; prov?: string[]; avail_since?: string | null }) {
+  const cols = Object.keys(f).filter(c => ['list', 'aired', 'prov', 'avail_since'].includes(c));
+  if (!cols.length) return;
+  await q(`UPDATE items SET ${cols.map((c, i) => `${c} = $${i + 3}`).join(', ')} WHERE media_type = $1 AND tmdb_id = $2`,
+    [type, id, ...cols.map(c => (f as any)[c])]);
+}

@@ -2,8 +2,9 @@ import { getItems, getSeenMany, getSettings, Item } from './db';
 import { getTitle, getSeason, progress } from './tmdb';
 import { mapProviders } from './services';
 import { todayDE, dayDiff } from './date';
+import { applyAutomations } from './auto';
 
-export type Tracked = { it: Item; d: any; p: ReturnType<typeof progress> | null; prov: ReturnType<typeof mapProviders>['list']; nextEp?: any };
+export type Tracked = { it: Item; d: any; p: ReturnType<typeof progress> | null; prov: ReturnType<typeof mapProviders>['list']; nextEp?: any; auto?: 'zurück' | 'verfügbar' };
 
 /** Lädt alle Titel aus deinen Listen mit TMDB-Daten, Fortschritt und Anbietern. */
 export async function loadTracked() {
@@ -16,12 +17,13 @@ export async function loadTracked() {
       const d = await getTitle(it.media_type, it.tmdb_id);
       const p = it.media_type === 'tv' ? progress(d, seen.get(it.tmdb_id) || new Set()) : null;
       const prov = mapProviders(d['watch/providers'], settings.services).list;
-      let nextEp = null;
-      if (p?.next && it.list === 'watching') {
-        try { const s = await getSeason(it.tmdb_id, p.next.season); nextEp = (s.episodes || []).find((e: any) => e.episode_number === p.next!.episode) || null; } catch { /* ohne Folgendetails */ }
-      }
-      return { it, d, p, prov, nextEp };
+      return { it, d, p, prov };
     } catch (e: any) { errors.push(e.message); return { it, d: null, p: null, prov: [] }; }
+  }));
+  await applyAutomations(tracked, seen);
+  await Promise.all(tracked.map(async t => {
+    if (!t.p?.next || t.it.list !== 'watching') return;
+    try { const s = await getSeason(t.it.tmdb_id, t.p.next.season); t.nextEp = (s.episodes || []).find((e: any) => e.episode_number === t.p!.next!.episode) || null; } catch { /* ohne Folgendetails */ }
   }));
   return { items, tracked, settings, error: errors[0] || null };
 }
