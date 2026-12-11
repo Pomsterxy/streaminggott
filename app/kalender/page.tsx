@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { headers } from 'next/headers';
 import Header from '@/components/Header';
 import { Poster, SvcTag } from '@/components/Poster';
@@ -7,6 +8,7 @@ import { loadTracked } from '@/lib/data';
 import { allEvents, CalEvent } from '@/lib/calendar';
 import { calToken } from '@/lib/auth';
 import { dayDiff } from '@/lib/date';
+import { trashRadar, monthTitle, radarWhen } from '@/lib/radar';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,11 +54,14 @@ export default async function Kalender() {
           })}
         </section>
       ))}
+      <Suspense fallback={<section className="sec"><div className="sh"><h2>Trash-Radar</h2><small>lädt …</small></div></section>}>
+        <Radar mine={new Set(data.tracked.map(t => t.it.tmdb_id))} />
+      </Suspense>
       <section className="sec">
         <div className="card">
           <h3>Im iPhone-Kalender abonnieren</h3>
           <p>Alle Termine deiner Serien und Filme, ihre TV-Ausstrahlungen und große Sportereignisse landen in deinem Kalender und aktualisieren sich von selbst, auch für die nächsten Monate.</p>
-          <p style={{ marginTop: 8 }}>Dazu kommen Erinnerungen: jeden Abend um 18 Uhr „Heute neu“ mit allen neuen Folgen des Tages, sonntags um 18 Uhr die Vorschau auf die kommende Woche und 15 Minuten vor jeder TV-Ausstrahlung deiner Serien.</p>
+          <p style={{ marginTop: 8 }}>Neue Trash-Formate und Staffelstarts aus dem Trash-Radar stehen auch drin. Dazu kommen Erinnerungen: jeden Abend um 18 Uhr „Heute neu“ mit allen neuen Folgen des Tages, sonntags um 18 Uhr die Vorschau auf die kommende Woche und 15 Minuten vor jeder TV-Ausstrahlung deiner Serien.</p>
           {token ? <div className="row2" style={{ marginTop: 12, padding: 0 }}>
             <a href={webcal} className="sm p">Abonnieren</a>
             <CopyLink text={https} />
@@ -66,6 +71,39 @@ export default async function Kalender() {
         </div>
       </section>
       <p className="foot-n">Daten: TMDB · Verfügbarkeit: JustWatch · TV-Programm: <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA) · Sporttermine ohne Gewähr</p>
+    </>
+  );
+}
+
+/** Neue Trash-Formate und Staffelstarts der nächsten 6 Monate, nach Monaten. */
+async function Radar({ mine }: { mine: Set<number> }) {
+  let items;
+  try { items = await trashRadar(mine, 180); } catch { return null; }
+  const months = new Map<string, typeof items>();
+  items.forEach(r => { const k = r.date.slice(0, 7); months.set(k, [...(months.get(k) || []), r]); });
+  return (
+    <>
+      <section className="sec" style={{ marginTop: 22 }}>
+        <div className="sh"><h2>Trash-Radar</h2><small>nächste 6 Monate</small></div>
+        <p className="note" style={{ marginTop: 0 }}>Neue Formate und Staffeln aus dem deutschen Trash-TV, auch was noch nicht in deinen Listen ist.</p>
+        {items.length === 0 && <p className="note">Gerade ist nichts angekündigt. Viele Sender nennen Termine erst kurz vorher.</p>}
+      </section>
+      {[...months].map(([m, rs]) => (
+        <section key={m} className="sec cal" style={{ marginTop: 10 }}>
+          <div className="sh"><h2 style={{ fontSize: 17 }}>{monthTitle(rs[0].date)}</h2></div>
+          {rs.map(r => (
+            <Link key={`${r.id}-${r.date}`} href={`/titel/tv/${r.id}`} className="li">
+              <Poster path={r.poster} title={r.title} />
+              <div>
+                <div className="ct" style={{ margin: 0 }}>{r.title}</div>
+                <div className="cs">{radarWhen(r.date)} · {r.label}</div>
+                {r.network && <div className="cs" style={{ fontSize: 13 }}>{r.network}</div>}
+              </div>
+              {r.mine ? <span className="tag">In deinen Listen</span> : r.kind === 'neu' ? <span className="tag">Neu</span> : <span />}
+            </Link>
+          ))}
+        </section>
+      ))}
     </>
   );
 }

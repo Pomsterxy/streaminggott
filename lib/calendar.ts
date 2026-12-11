@@ -5,9 +5,10 @@ import { scheduleDays } from './tvmaze';
 import { rateAirings } from './tv';
 import { SPORT } from './sport';
 import type { Settings } from './db';
+import type { RadarItem } from './radar';
 
 export type CalEvent = {
-  date: string; uid: string; kind: 'ep' | 'start' | 'movie' | 'tv' | 'sport'; label: string;
+  date: string; uid: string; kind: 'ep' | 'start' | 'movie' | 'tv' | 'sport' | 'radar'; label: string;
   title: string; poster?: string | null; href?: string; sub?: string; color?: string; t?: Tracked;
   /** nur bei Terminen mit Uhrzeit */ time?: string; stamp?: string; runtime?: number;
 };
@@ -81,6 +82,12 @@ export async function allEvents(tracked: Tracked[], settings: Settings, from: nu
   return [...a, ...b].sort(byDate);
 }
 
+/** Trash-Radar als Kalendertermine (nur Titel, die noch nicht in deinen Listen sind). */
+export const radarEvents = (items: RadarItem[]): CalEvent[] => items.filter(r => !r.mine).map(r => ({
+  kind: 'radar', date: r.date, uid: `radar-${r.id}-${r.date}`, title: r.title, poster: r.poster,
+  href: `/titel/tv/${r.id}`, label: r.label, sub: r.network,
+}));
+
 /* ---------- iCal (.ics) ---------- */
 const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 function fold(line: string) {
@@ -110,7 +117,7 @@ export function toICS(events: CalEvent[], base: string) {
     const when = ev.stamp
       ? [`DTSTART:${utc(ev.stamp)}`, `DTEND:${utc(new Date(Date.parse(ev.stamp) + (ev.runtime || 60) * 60000).toISOString())}`]
       : [`DTSTART;VALUE=DATE:${ymd(ev.date)}`, `DTEND;VALUE=DATE:${ymd(nextDay(ev.date))}`];
-    const desc = ev.kind === 'tv' ? `Im TV auf ${ev.sub}` : ev.kind === 'sport' ? (ev.sub ? `Im TV: ${ev.sub}` : 'Sport-Großereignis') : ev.sub ? `Bei ${ev.sub}` : 'Anbieter noch unbekannt';
+    const desc = ev.kind === 'radar' ? `Trash-Radar${ev.sub ? ` · ${ev.sub}` : ''}` : ev.kind === 'tv' ? `Im TV auf ${ev.sub}` : ev.kind === 'sport' ? (ev.sub ? `Im TV: ${ev.sub}` : 'Sport-Großereignis') : ev.sub ? `Bei ${ev.sub}` : 'Anbieter noch unbekannt';
     const summary = ev.kind === 'sport' ? (ev.label.startsWith('Beginnt') ? `${ev.title} beginnt` : ev.title) : ev.kind === 'tv' ? `${ev.title} (${ev.sub})` : `${ev.title} – ${ev.label}`;
     // TV-Ausstrahlungen mit Uhrzeit: Erinnerung 15 Minuten vorher.
     const alarm = ev.kind === 'tv' && ev.stamp ? valarm('-PT15M', `Gleich im TV: ${summary}`) : [];
@@ -143,7 +150,7 @@ const line = (e: CalEvent) => e.kind === 'sport' ? `${e.title}${e.time ? ` (${e.
 /** Sammeltermine um 18 Uhr mit Erinnerung, statt bei jeder einzelnen Folge zu klingeln. */
 export function digests(events: CalEvent[]): Digest[] {
   const today = todayDE();
-  const streams = events.filter(e => e.kind === 'ep' || e.kind === 'start' || e.kind === 'movie');
+  const streams = events.filter(e => e.kind === 'ep' || e.kind === 'start' || e.kind === 'movie' || e.kind === 'radar');
   const out: Digest[] = [];
   const byDay = new Map<string, CalEvent[]>();
   for (const e of streams) if (e.date >= today) byDay.set(e.date, [...(byDay.get(e.date) || []), e]);
