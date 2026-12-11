@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { patchSettings } from '@/lib/db';
 import { ok, fail } from '@/lib/api';
 
-const KEYS = ['services', 'prices', 'interests', 'spoiler', 'quickstartDone'];
+const KEYS = ['services', 'prices', 'interests', 'spoiler', 'quickstartDone', 'hidden'];
 export async function POST(req: NextRequest) {
   try {
     const b = await req.json();

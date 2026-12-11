@@ -27,7 +27,7 @@ export function InterestEditor({ initial }: { initial: Interests }) {
     setV(n); setState('Speichert …');
     try { await post('/api/settings', { interests: n }); setState('Gespeichert'); } catch { setState('Nicht gespeichert, bitte erneut tippen'); }
   };
-  return <><InterestChips value={v} onChange={change} /><p className="note" style={{ marginTop: 6 }}>{state || 'Die Tipps nach deinen Interessen kommen in Stufe 3.'}</p></>;
+  return <><InterestChips value={v} onChange={change} /><p className="note" style={{ marginTop: 6 }}>{state || 'Danach richten sich deine Tipps unter „Für dich“.'}</p></>;
 }
 
 export function ServiceEditor({ services }: { services: { key: string; name: string; color: string; active: boolean; price: number }[] }) {
