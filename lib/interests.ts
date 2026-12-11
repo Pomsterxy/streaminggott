@@ -9,3 +9,14 @@ export const MY_SHOWS: { q: string; list: 'watching' | 'watch' }[] = [
   { q: 'Forsthaus Rampensau Germany', list: 'watching' },
   { q: 'Prominent verwandt', list: 'watch' },
 ];
+
+// Bekannte deutsche Trash-TV-Formate: werden bei Trash-TV-Fokus gezielt gesucht und vorgeschlagen.
+export const TRASH_SEEDS = [
+  'Das Sommerhaus der Stars', 'Kampf der Realitystars', 'Ich bin ein Star – Holt mich hier raus!', 'Promis unter Palmen',
+  'Promi Big Brother', 'Love Island', 'Are You The One?', 'Der Bachelor', 'Die Bachelorette', 'Ex on the Beach',
+  'Make Love, Fake Love', 'Prominent getrennt', 'Reality Queens auf Safari', 'Couple Challenge', 'Princess Charming',
+  'Prince Charming', 'Temptation Island', 'Die Wollnys', 'Diese Ochsenknechts', 'Germany\'s Next Topmodel',
+  'Too Hot to Handle Germany', 'Love Is Blind Germany', 'Das große Promi-Büßen', 'Forsthaus Rampensau Germany',
+];
+/** Private Sender mit viel Trash-TV */
+export const TRASH_CHANNELS = /^(rtl ?zwei|rtl2|rtl|vox|sat\.?1|prosieben|sixx|kabel ?eins|nitro|super rtl|joyn|rtl\+)/i;

@@ -6,6 +6,7 @@ import { mapProviders, Provider } from './services';
 import { todayDE, dayDiff } from './date';
 import type { Settings } from './db';
 import type { Tracked } from './data';
+import { TRASH_SEEDS } from './interests';
 
 /* ---------- Zuordnung deiner Interessen zu TMDB-Genres ---------- */
 // TMDB-Genre-IDs: Serien und Filme haben teils eigene Nummern.
@@ -54,8 +55,12 @@ async function keywordId(q: string): Promise<number | null> {
 export type Tip = {
   type: 'tv' | 'movie'; id: number; title: string; year: string; poster: string | null; backdrop: string | null;
   genreIds: number[]; score: number; reasons: string[]; provider: Provider | null; runtime: number | null; overview: string;
+  /** Reality aus Deutschland bzw. auf Deutsch */ trash: boolean;
 };
-type Cand = Omit<Tip, 'provider' | 'runtime' | 'reasons'> & { reasons: Map<string, number>; pop: number; vote: number; votes: number; origin: string[]; date: string };
+type Cand = Omit<Tip, 'provider' | 'runtime' | 'reasons' | 'trash'> & { reasons: Map<string, number>; pop: number; vote: number; votes: number; origin: string[]; lang: string; date: string };
+
+/** Reality-Format aus Deutschland oder auf Deutsch? */
+const isTrash = (c: { genreIds: number[]; origin: string[]; lang: string }) => c.genreIds.includes(10764) && (c.origin.includes('DE') || c.lang === 'de');
 
 /** Berechnet deine Tipps. `limit` begrenzt das Ergebnis; Titel aus deinen Listen und ausgeblendete fallen weg. */
 export async function getTips(settings: Settings, tracked: Tracked[], limit = 30): Promise<Tip[]> {
@@ -75,7 +80,7 @@ export async function getTips(settings: Settings, tracked: Tracked[], limit = 30
     if (!c) {
       c = { type, id: x.id, title: titleOf(x), year: yearOf(x), poster: x.poster_path || null, backdrop: x.backdrop_path || null, genreIds,
         score: 0, reasons: new Map(), pop: x.popularity || 0, vote: x.vote_average || 0, votes: x.vote_count || 0,
-        origin: x.origin_country || [], date: x.first_air_date || x.release_date || '', overview: x.overview || '' };
+        origin: x.origin_country || [], lang: x.original_language || '', date: x.first_air_date || x.release_date || '', overview: x.overview || '' };
       cands.set(key, c);
     }
     c.reasons.set(reason, (c.reasons.get(reason) || 0) + pts);
@@ -95,6 +100,19 @@ export async function getTips(settings: Settings, tracked: Tracked[], limit = 30
   if (I.g.includes('Reality') || I.m.includes('trashig')) {
     disc('tv', { with_genres: '10764', with_origin_country: 'DE' }, 'Reality aus Deutschland', 2);
     disc('tv', { with_genres: '10764', with_origin_country: 'DE', sort_by: 'first_air_date.desc', 'first_air_date.lte': todayDE() }, 'Reality aus Deutschland', 2);
+  }
+  // 2b. Trash-TV-Fokus: mehr deutsche Reality-Quellen und bekannte Formate
+  const focus = settings.trashFocus !== false;
+  if (focus) {
+    disc('tv', { with_genres: '10764', with_original_language: 'de', sort_by: 'vote_count.desc' }, 'Reality aus Deutschland', 2);
+    disc('tv', { with_genres: '10764', with_origin_country: 'DE', page: 2 }, 'Reality aus Deutschland', 2);
+    jobs.push(...TRASH_SEEDS.map(async q => {
+      try {
+        const r = await tmdb('/search/tv', { query: q }, 7 * 86400);
+        const hit = (r.results || []).find((x: any) => (x.origin_country || []).includes('DE') || x.original_language === 'de') || null;
+        if (hit) add({ ...hit, genre_ids: hit.genre_ids?.length ? hit.genre_ids : [10764] }, 'tv', 'Trash-TV-Klassiker', 3);
+      } catch { /* weiter */ }
+    }));
   }
   // 3. Deine Themen über Schlagwörter
   jobs.push(...I.tp.slice(0, 8).map(async tp => {
@@ -131,6 +149,13 @@ export async function getTips(settings: Settings, tracked: Tracked[], limit = 30
     if (c.votes >= 30 && c.vote < 5.5) s -= 2;
     s += Math.min(1.5, Math.log10(1 + c.pop) / 2);
     if (c.date && dayDiff(c.date) <= 0 && dayDiff(c.date) > -120) { s += 1; why.set('Neu', 0.5); }
+    if (focus) {
+      // Deutsche Trash-Formate nach oben, fremdsprachiges Nicht-Reality nach unten.
+      if (isTrash(c)) { s += 5; why.delete('Reality aus Deutschland'); if (!why.has('Trash-TV-Klassiker')) why.set('Trash-TV aus Deutschland', 0.9); }
+      else if (c.genreIds.includes(10764)) s += 1;
+      else if (c.lang === 'de') s += 0.5;
+      else s -= 1.5;
+    }
     c.score = s;
     return { c, why };
   }).filter(x => x.c.score > 1.5).sort((a, b) => b.c.score - a.c.score).slice(0, Math.max(limit + 12, 30));
@@ -149,7 +174,7 @@ export async function getTips(settings: Settings, tracked: Tracked[], limit = 30
       if (!c.overview) c.overview = d.overview || '';
     }
     // Anzeige: das Persönlichste zuerst.
-    const rank = (r: string) => ['Weil', 'Ähnlich', 'Thema', 'Reality', 'Passt', 'Bei', 'Neu'].findIndex(p => r.startsWith(p));
+    const rank = (r: string) => ['Weil', 'Ähnlich', 'Trash', 'Thema', 'Reality', 'Passt', 'Bei', 'Neu'].findIndex(p => r.startsWith(p));
     let keys = [...why.keys()].sort((a, b) => rank(a) - rank(b));
     // Mehrere „Weil du … schaust“ zusammenfassen, dann eine andere Begründung dazu.
     const because = keys.filter(r => r.startsWith('Weil du ')).map(r => r.slice(8, -8));
@@ -158,7 +183,7 @@ export async function getTips(settings: Settings, tracked: Tracked[], limit = 30
     if (themes.length) keys.unshift(`Thema: ${themes.slice(0, 2).join(', ')}`);
     if (because.length) keys.unshift(`Weil du ${because.slice(0, 2).join(' und ')} schaust`);
     const reasons = keys.slice(0, 2);
-    return { type: c.type, id: c.id, title: c.title, year: c.year, poster: c.poster, backdrop: c.backdrop, genreIds: c.genreIds, score: Math.round(c.score * 10) / 10, reasons, provider, runtime, overview: c.overview } as Tip;
+    return { type: c.type, id: c.id, title: c.title, year: c.year, poster: c.poster, backdrop: c.backdrop, genreIds: c.genreIds, score: Math.round(c.score * 10) / 10, reasons, provider, runtime, overview: c.overview, trash: isTrash(c) } as Tip;
   }));
   return out.filter((x): x is Tip => !!x).sort((a, b) => b.score - a.score).slice(0, limit);
 }
@@ -169,8 +194,8 @@ export async function getTips(settings: Settings, tracked: Tracked[], limit = 30
  */
 export function getTipsCached(settings: Settings, tracked: Tracked[], limit = 30): Promise<Tip[]> {
   const sig = createHash('sha1').update(JSON.stringify([
-    settings.interests, settings.services, settings.hidden, limit, todayDE(),
+    settings.interests, settings.services, settings.hidden, settings.trashFocus, limit, todayDE(),
     tracked.map(t => `${t.it.media_type}-${t.it.tmdb_id}-${t.it.list}`).sort(),
   ])).digest('hex');
-  return unstable_cache(() => getTips(settings, tracked, limit), ['tips-v1', sig], { revalidate: 6 * 3600 })();
+  return unstable_cache(() => getTips(settings, tracked, limit), ['tips-v2', sig], { revalidate: 6 * 3600 })();
 }

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import Diag from '@/components/Diag';
 import Header from '@/components/Header';
-import { InterestEditor, ServiceEditor, SpoilerToggle } from '@/components/ProfileEditor';
+import { InterestEditor, ServiceEditor, SpoilerToggle, SettingToggle } from '@/components/ProfileEditor';
 import { ResetHidden } from '@/components/TipActions';
 import { getSettings } from '@/lib/db';
 import { PAID, isActive } from '@/lib/services';
@@ -16,7 +16,8 @@ export default async function Profil() {
   return (
     <>
       <Header title="Profil" sub="Interessen, Dienste und Einstellungen" />
-      <section className="sec" style={{ marginTop: 6 }}><div className="sh"><h2>Deine Interessen</h2></div><InterestEditor initial={s.interests} /></section>
+      <section className="sec" style={{ marginTop: 6 }}><div className="set"><SettingToggle name="trashFocus" label="Trash-TV-Fokus" sub="Deutsche Reality- und Trash-Formate zuerst: bei Tipps, im TV-Programm und bei YouTube" initial={s.trashFocus !== false} /></div></section>
+      <section className="sec"><div className="sh"><h2>Deine Interessen</h2></div><InterestEditor initial={s.interests} /></section>
       <section className="sec"><div className="sh"><h2>Deine Dienste</h2><small>Preis pro Monat</small></div><ServiceEditor services={services} />
         <div className="set" style={{ marginTop: 10 }}><Link href="/abo" className="sr" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}><span>Abo-Check: lohnen sich deine Abos?</span><span className="cs">›</span></Link></div></section>
       <section className="sec">

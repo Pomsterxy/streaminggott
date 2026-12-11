@@ -58,6 +58,7 @@ export type Settings = {
   spoiler: boolean;
   quickstartDone: boolean;
   /** Ausgeblendete Tipps, z. B. 'tv-123' */ hidden: string[];
+  /** Deutsche Trash-Formate bevorzugen */ trashFocus: boolean;
 };
 export const DEFAULT_SETTINGS: Settings = {
   services: {},
@@ -66,6 +67,7 @@ export const DEFAULT_SETTINGS: Settings = {
   spoiler: true,
   quickstartDone: false,
   hidden: [],
+  trashFocus: true,
 };
 export async function getSettings(): Promise<Settings> {
   const r = await q<{ data: any }>('SELECT data FROM settings WHERE id = 1');

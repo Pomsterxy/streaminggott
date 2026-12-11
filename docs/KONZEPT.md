@@ -215,6 +215,13 @@ Das Backend arbeitet täglich (nachts) und bei jedem Öffnen der App:
 | **4 – TV-Programm** ✅ | Quelle TVmaze (frei, ohne Schlüssel, CC BY-SA; vor allem Serien und Shows, Filme fehlen teils). „Heute im TV“ auf Heute, Seite `/tv` mit 7 Tagen, „Für dich“/„Alles“ und öffentlich/privat; „Verpasst?“ (7 Tage) mit Link zur Mediathek bzw. zu RTL+/Joyn; TV-Ausstrahlungen deiner Serien im Kalender und Abo; Sport-Großereignisse als gepflegte Liste in `lib/sport.ts` |
 | **5 – Abo-Check** ✅ | Seite `/abo`: Kosten pro Monat und Jahr, pro Abo die einzeln abgehakten Folgen der letzten 30 Tage, Preis pro Folge, laufende Serien und nächste Termine; Einstufung „Lohnt sich“, „Wenig genutzt“ oder „Kaum genutzt“ mit Spartipp und Termin zum Wiederabonnieren; nicht abonnierte Dienste mit Titeln, die es nur dort gibt. Hinweis auf Heute in der ersten Woche jedes Monats oder bei kaum genutzten Abos. |
 
+## 9a. Trash-TV-Fokus (Dezember 2026)
+
+Schalter im Profil, standardmäßig an. Dann gilt:
+- **Tipps:** Deutsche Reality-Formate (Genre Reality, aus Deutschland oder auf Deutsch) bekommen deutlich mehr Punkte, fremdsprachige Titel außerhalb von Reality weniger. Zusätzlich werden bekannte deutsche Trash-Formate gezielt gesucht (Liste `TRASH_SEEDS` in `lib/interests.ts`). Auf Heute gibt es eine eigene Reihe „Trash-TV für dich“, unter „Für dich“ einen Filter „Trash-TV“.
+- **TV-Programm:** Reality bei den Privatsendern und bekannte Formate stehen oben.
+- **YouTube:** Zwei feste Suchen nach deutschem Trash-TV vor den Themen.
+
 ## 10. Bewusst nicht in Version 1
 
 - KI-Beratung bzw. Chat
