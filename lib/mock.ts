@@ -27,8 +27,6 @@ const tv = (s: any) => ({
   seasons: s.seasons.map(([n, c, off]: number[]) => ({ season_number: n, episode_count: c, air_date: d(off), name: `Staffel ${n}`, poster_path: null })),
   last_episode_to_air: { season_number: s.lastS, episode_number: s.lastE, air_date: d(-2), name: 'Letzte Folge' },
   next_episode_to_air: s.nextIn == null ? null : { season_number: s.lastS, episode_number: s.lastE + 1, air_date: d(s.nextIn), name: 'Nächste Folge' },
-  networks: [{ name: s.id === 4 ? 'ZDF' : s.prov[0] === 'Joyn' ? 'SAT.1' : 'RTL' }],
-  origin_country: s.genres.some((g: any) => g.id === 10764) ? ['DE'] : ['US'], original_language: s.genres.some((g: any) => g.id === 10764) ? 'de' : 'en',
   'watch/providers': prov(s.prov),
   recommendations: { results: [...SHOWS, TIPS[0], TIPS[1]].filter(x => x.id !== s.id).map(x => short(x)) },
   similar: { results: [] },
