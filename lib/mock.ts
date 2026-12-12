@@ -15,12 +15,14 @@ const TIPS: any[] = [
   { id: 13, name: 'Testdoku Weltall', genres: [{ id: 99, name: 'Dokumentarfilm' }], seasons: [[1, 6, -300]], lastS: 1, lastE: 6, nextIn: null, prov: ['ZDF'], overview: 'Reise durchs All.' },
   { id: 14, name: 'Testkomödie Büro', genres: [{ id: 35, name: 'Komödie' }], seasons: [[1, 8, -500]], lastS: 1, lastE: 8, nextIn: null, prov: ['Netflix'], overview: 'Chaos im Büro.' },
   { id: 16, name: 'Testshow Sommerhaus', genres: [{ id: 10764, name: 'Reality' }], seasons: [[1, 10, -200]], lastS: 1, lastE: 10, nextIn: null, prov: ['RTL+'], overview: 'Promi-Paare im Sommerhaus.' },
+  { id: 17, name: 'Testshow Neustart', genres: [{ id: 10764, name: 'Reality' }], seasons: [[1, 10, -300], [2, 10, 45]], lastS: 1, lastE: 10, nextIn: null, prov: ['RTL+'], overview: 'Neue Staffel kommt.' },
   { id: 15, name: 'Testhorror Keller', genres: [{ id: 27, name: 'Horror' }, { id: 9648, name: 'Mystery' }], seasons: [[1, 8, -50]], lastS: 1, lastE: 8, nextIn: null, prov: ['Prime Video'], overview: 'Gruselig.' },
 ];
 const ALL = () => [...SHOWS, ...TIPS];
 const short = (x: any, type = 'tv') => ({ id: x.id, name: x.name, media_type: type, poster_path: null, backdrop_path: null, genre_ids: x.genres.map((g: any) => g.id), popularity: 50 - x.id, vote_average: 7, vote_count: 80, first_air_date: d(x.seasons[0][2]), origin_country: x.genres.some((g: any) => g.id === 10764) ? ['DE'] : ['US'], original_language: x.genres.some((g: any) => g.id === 10764) ? 'de' : 'en', overview: x.overview });
 const tv = (s: any) => ({
-  id: s.id, name: s.name, overview: s.overview, genres: s.genres, first_air_date: d(-1000), poster_path: null, backdrop_path: null,
+  id: s.id, name: s.name, overview: s.overview, genres: s.genres, networks: [{ name: s.prov[0] }],
+  origin_country: s.genres.some((g: any) => g.id === 10764) ? ['DE'] : ['US'], original_language: s.genres.some((g: any) => g.id === 10764) ? 'de' : 'en', first_air_date: d(-1000), poster_path: null, backdrop_path: null,
   episode_run_time: [45], number_of_seasons: s.seasons.length, status: 'Returning Series',
   seasons: s.seasons.map(([n, c, off]: number[]) => ({ season_number: n, episode_count: c, air_date: d(off), name: `Staffel ${n}`, poster_path: null })),
   last_episode_to_air: { season_number: s.lastS, episode_number: s.lastE, air_date: d(-2), name: 'Letzte Folge' },
