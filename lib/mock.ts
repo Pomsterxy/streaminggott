@@ -25,6 +25,8 @@ const tv = (s: any) => ({
   seasons: s.seasons.map(([n, c, off]: number[]) => ({ season_number: n, episode_count: c, air_date: d(off), name: `Staffel ${n}`, poster_path: null })),
   last_episode_to_air: { season_number: s.lastS, episode_number: s.lastE, air_date: d(-2), name: 'Letzte Folge' },
   next_episode_to_air: s.nextIn == null ? null : { season_number: s.lastS, episode_number: s.lastE + 1, air_date: d(s.nextIn), name: 'Nächste Folge' },
+  networks: [{ name: s.id === 4 ? 'ZDF' : s.prov[0] === 'Joyn' ? 'SAT.1' : 'RTL' }],
+  origin_country: s.genres.some((g: any) => g.id === 10764) ? ['DE'] : ['US'], original_language: s.genres.some((g: any) => g.id === 10764) ? 'de' : 'en',
   'watch/providers': prov(s.prov),
   recommendations: { results: [...SHOWS, TIPS[0], TIPS[1]].filter(x => x.id !== s.id).map(x => short(x)) },
   similar: { results: [] },
@@ -68,5 +70,21 @@ export function mockSchedule(date: string) {
     e(8, '16:00', show(908, 'Shopping Queen Test', 'VOX', 'Reality', [])),
     e(9, '20:15', show(909, 'Das Sommerhaus der Stars', 'RTL', 'Reality', [])),
     e(10, '21:00', show(910, 'Mord im Museum', 'Das Erste', 'Scripted', ['Crime'])),
+  ];
+}
+
+// Mediathek-Treffer für Tests: Dokus, aber auch Nachrichten und Doppelungen, die herausgefiltert werden.
+export function mockMediathek() {
+  const now = Math.floor(Date.now() / 1000);
+  const x = (h: number, topic: string, title: string, description = '', min = 44) => ({ id: topic + title + h, channel: 'NDR', topic, title, description, timestamp: now - h * 3600, duration: min * 60, url_website: 'https://www.ardmediathek.de/' });
+  return [
+    x(2, 'Hallo Niedersachsen', 'Hallo Niedersachsen vom 12.12.', 'Nachrichten aus dem Land.', 30),
+    x(5, 'Die Nordreportage', 'Weihnachten auf der Hallig', 'Die Reportage begleitet eine Familie auf Hallig Hooge.', 29),
+    x(6, 'Die Nordreportage', 'Weihnachten auf der Hallig (Audiodeskription)', '', 29),
+    x(20, '45 Min', 'Das Geschäft mit dem Paket', 'Wie Paketboten arbeiten.'),
+    x(30, 'NDR Talk Show', 'NDR Talk Show vom 11.12.', 'Gäste im Studio.', 120),
+    x(52, 'Expeditionen ins Tierreich', 'Wildes Wattenmeer', 'Eine Dokumentation über das Leben im Watt.'),
+    x(75, 'Panorama - die Reporter', 'Schulden mit 25', 'Junge Menschen und ihre Kredite.', 30),
+    x(100, 'Die Nordstory', 'Leben am Nord-Ostsee-Kanal', 'Menschen am Kanal.', 58),
   ];
 }
