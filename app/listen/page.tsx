@@ -2,11 +2,12 @@ import Link from 'next/link';
 import Header from '@/components/Header';
 import { Poster, SvcTag } from '@/components/Poster';
 import NextCheck from '@/components/NextCheck';
-import { loadTracked, upcomingOf, mainProvider, Tracked } from '@/lib/data';
+import { IPlus } from '@/components/icons';
+import { loadTracked, mainProvider, Tracked } from '@/lib/data';
 import { rel, dayNum, dayDiff } from '@/lib/date';
 
 export const dynamic = 'force-dynamic';
-const SEG = [['watching', 'Schaue ich'], ['watch', 'Watchlist'], ['neu', 'Neu'], ['bald', 'Demnächst'], ['done', 'Fertig']];
+const SEG = [['watching', 'Schaue ich'], ['watch', 'Watchlist'], ['neu', 'Neu'], ['done', 'Fertig']];
 
 function Row({ t }: { t: Tracked }) {
   const p = t.p, pr = mainProvider(t), href = `/titel/${t.it.media_type}/${t.it.tmdb_id}${p?.next ? `?s=${p.next.season}` : ''}`;
@@ -40,21 +41,14 @@ export default async function Listen({ searchParams }: { searchParams: Promise<{
         <div className="dn">{dayNum(t.p!.lastAir!)}<small>{rel(t.p!.lastAir!)}</small></div>
         <div><div className="ct" style={{ margin: 0 }}>{t.it.title}</div><div className="cs">S{t.d.last_episode_to_air.season_number} · F{t.d.last_episode_to_air.episode_number}{mainProvider(t) ? ` · ${mainProvider(t)!.name}` : ''}</div></div>
       </Link>))}</div> : <p className="note">In den letzten 7 Tagen ist bei deinen Titeln nichts Neues erschienen.</p>;
-  } else if (l === 'bald') {
-    const b = upcomingOf(tracked, 365);
-    body = b.length ? <div className="dl">{b.map(u => (
-      <Link key={u.t.it.media_type + u.t.it.tmdb_id} href={`/titel/${u.t.it.media_type}/${u.t.it.tmdb_id}`} className="day">
-        <div className="dn">{dayNum(u.date)}<small>{rel(u.date)}</small></div>
-        <div><div className="ct" style={{ margin: 0 }}>{u.t.it.title}</div><div className="cs">{u.label}{mainProvider(u.t) ? ` · ${mainProvider(u.t)!.name}` : ''}</div></div>
-      </Link>))}</div> : <p className="note">Für deine Titel ist noch nichts angekündigt.</p>;
   } else {
     const L = tracked.filter(t => t.it.list === l);
     if (l === 'watching') L.sort((a, b) => Number((b.p?.unseen || 0) > 0) - Number((a.p?.unseen || 0) > 0) || (b.p?.lastAir || '').localeCompare(a.p?.lastAir || ''));
-    body = L.length ? L.map(t => <Row key={t.it.media_type + t.it.tmdb_id} t={t} />) : <p className="note">Noch leer. Über die Suche fügst du Titel hinzu.</p>;
+    body = L.length ? L.map(t => <Row key={t.it.media_type + t.it.tmdb_id} t={t} />) : <p className="note">Noch leer. <Link href="/suche" className="tag">Titel hinzufügen ›</Link></p>;
   }
   return (
     <>
-      <Header title="Listen" sub="Termine und Folgen kommen automatisch von TMDB" />
+      <Header title="Listen" right={<Link href="/suche" className="icb" aria-label="Titel hinzufügen"><IPlus /></Link>} />
       <nav className="seg" aria-label="Liste">{SEG.map(([k, lab]) => <Link key={k} href={`/listen?l=${k}`} className={l === k ? 'on' : ''} replace>{lab}</Link>)}</nav>
       {error && <div className="err">{error}</div>}
       <div style={{ marginTop: 14 }}>{body}</div>

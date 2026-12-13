@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import Header from '@/components/Header';
+import DiscoverHead from '@/components/DiscoverHead';
 import { Poster } from '@/components/Poster';
 import AddMini from '@/components/AddMini';
-import { ISearch } from '@/components/icons';
 import { loadTracked } from '@/lib/data';
 import { trashRunning, ndrDocs, Running } from '@/lib/discover';
 import { mapProviders } from '@/lib/services';
@@ -25,12 +24,7 @@ export default async function Entdecken({ searchParams }: { searchParams: Promis
   const n = Math.min(150, Math.max(25, Number(sp.n) || 25));
   return (
     <>
-      <Header title="Entdecken" right={<Link href="/suche" className="icb" aria-label="Suche"><ISearch /></Link>} />
-      <nav className="seg">
-        <Link href="/entdecken" className={!ndr && !yt ? 'on' : ''} replace>Trash-TV</Link>
-        <Link href="/entdecken?t=ndr" className={ndr ? 'on' : ''} replace>NDR-Dokus</Link>
-        <Link href="/entdecken?t=yt" className={yt ? 'on' : ''} replace>YouTube</Link>
-      </nav>
+      <DiscoverHead active={ndr ? 'ndr' : yt ? 'yt' : 'trash'} />
       <section style={{ marginTop: 6 }}>
         {ndr ? <Suspense fallback={<Skel rows={5} />}><Docs n={n} /></Suspense>
           : yt ? <Suspense key={`${sp.c}${sp.v}`} fallback={<Skel rows={5} />}><YouTube c={sp.c} tips={sp.v === 'tipps'} n={n} /></Suspense>

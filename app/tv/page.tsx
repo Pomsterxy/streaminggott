@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Header from '@/components/Header';
+import DiscoverHead from '@/components/DiscoverHead';
 import TvRow from '@/components/TvRow';
 import { loadTracked } from '@/lib/data';
 import { schedule, scheduleDays } from '@/lib/tvmaze';
@@ -31,7 +31,7 @@ export default async function Tv({ searchParams }: { searchParams: Promise<{ d?:
 
   let data, err: string | null = null, list: TvPick[] = [];
   try { data = await loadTracked(); }
-  catch (e: any) { return <><Header title="TV-Programm" /><div className="err">{e.message}</div></>; }
+  catch (e: any) { return <><DiscoverHead active="tv" /><div className="err">{e.message}</div></>; }
   try {
     const raw = missed ? (await scheduleDays(-7, 0)).filter(a => Date.parse(a.stamp) + a.runtime * 60000 < Date.now()) : await schedule(dayIso(off));
     list = rateAirings(raw, data.tracked, data.settings)
@@ -43,8 +43,8 @@ export default async function Tv({ searchParams }: { searchParams: Promise<{ d?:
 
   return (
     <>
-      <Header title="TV-Programm" sub={missed ? 'Was du in den letzten 7 Tagen verpasst hast' : dayIso(off) === todayDE() ? 'Heute im Fernsehen' : new Date(dayIso(off) + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })} />
-      <div className="chips">
+      <DiscoverHead active="tv" />
+      <div className="chips" style={{ marginTop: 12 }}>
         <Link href={q({ d: 'v', a: undefined })} className="chip" aria-pressed={missed}>Verpasst?</Link>
         {Array.from({ length: 7 }, (_, i) => <Link key={i} href={q({ d: i || undefined })} className="chip" aria-pressed={!missed && off === i}>{dayLabel(i)}</Link>)}
       </div>

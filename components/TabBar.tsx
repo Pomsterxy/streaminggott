@@ -7,7 +7,7 @@ const TABS = [
   { href: '/', label: 'Heute', Icon: IHome },
   { href: '/listen', label: 'Listen', Icon: IList },
   { href: '/kalender', label: 'Kalender', Icon: ICal },
-  { href: '/entdecken', label: 'Entdecken', Icon: ICompass, also: '/suche' },
+  { href: '/entdecken', label: 'Entdecken', Icon: ICompass, also: ['/suche', '/tipps', '/tv'] },
   { href: '/profil', label: 'Profil', Icon: IUser },
 ];
 
@@ -17,7 +17,7 @@ export default function TabBar() {
   return (
     <nav className="tabs" aria-label="Bereiche">
       {TABS.map(({ href, label, Icon, also }: any) => {
-        const on = href === '/' ? path === '/' : path.startsWith(href) || (also && path.startsWith(also));
+        const on = href === '/' ? path === '/' : path.startsWith(href) || (also || []).some((a: string) => path.startsWith(a));
         return <Link key={href} href={href} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined}><Icon />{label}</Link>;
       })}
     </nav>

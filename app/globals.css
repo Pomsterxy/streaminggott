@@ -200,3 +200,5 @@ a.srch{color:var(--mut)}
 .ava.add{width:48px;height:48px;background:var(--s2)}.ava.add svg{width:22px;height:22px}
 .chr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 18px}
 .chr .ct{margin:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip svg{width:16px;height:16px}
+.dseg a{font-size:13px;padding:0 2px}
