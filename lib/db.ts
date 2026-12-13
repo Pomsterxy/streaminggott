@@ -66,7 +66,9 @@ export type Settings = {
   quickstartDone: boolean;
   /** Ausgeblendete Tipps, z. B. 'tv-123' */ hidden: string[];
   /** Deutsche Trash-Formate bevorzugen */ trashFocus: boolean;
+  /** YouTube-Kanäle, denen du folgst */ channels: Channel[];
 };
+export type Channel = { id: string; title: string; thumb: string | null };
 export const DEFAULT_SETTINGS: Settings = {
   services: {},
   prices: {},
@@ -75,6 +77,7 @@ export const DEFAULT_SETTINGS: Settings = {
   quickstartDone: false,
   hidden: [],
   trashFocus: true,
+  channels: [],
 };
 export async function getSettings(): Promise<Settings> {
   const r = await q<{ data: any }>('SELECT data FROM settings WHERE id = 1');
