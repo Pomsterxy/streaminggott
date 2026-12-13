@@ -72,3 +72,19 @@ export function mockSchedule(date: string) {
     e(10, '21:00', show(910, 'Mord im Museum', 'Das Erste', 'Scripted', ['Crime'])),
   ];
 }
+
+// Mediathek-Treffer für Tests: Dokus, aber auch Nachrichten und Doppelungen, die herausgefiltert werden.
+export function mockMediathek() {
+  const now = Math.floor(Date.now() / 1000);
+  const x = (h: number, topic: string, title: string, description = '', min = 44) => ({ id: topic + title + h, channel: 'NDR', topic, title, description, timestamp: now - h * 3600, duration: min * 60, url_website: 'https://www.ardmediathek.de/' });
+  return [
+    x(2, 'Hallo Niedersachsen', 'Hallo Niedersachsen vom 12.12.', 'Nachrichten aus dem Land.', 30),
+    x(5, 'Die Nordreportage', 'Weihnachten auf der Hallig', 'Die Reportage begleitet eine Familie auf Hallig Hooge.', 29),
+    x(6, 'Die Nordreportage', 'Weihnachten auf der Hallig (Audiodeskription)', '', 29),
+    x(20, '45 Min', 'Das Geschäft mit dem Paket', 'Wie Paketboten arbeiten.'),
+    x(30, 'NDR Talk Show', 'NDR Talk Show vom 11.12.', 'Gäste im Studio.', 120),
+    x(52, 'Expeditionen ins Tierreich', 'Wildes Wattenmeer', 'Eine Dokumentation über das Leben im Watt.'),
+    x(75, 'Panorama - die Reporter', 'Schulden mit 25', 'Junge Menschen und ihre Kredite.', 30),
+    x(100, 'Die Nordstory', 'Leben am Nord-Ostsee-Kanal', 'Menschen am Kanal.', 58),
+  ];
+}

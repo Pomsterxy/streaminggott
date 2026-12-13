@@ -46,6 +46,7 @@ function slimTitle(d: any) {
   out.last_episode_to_air = pick(d.last_episode_to_air, EP) || null;
   out.next_episode_to_air = pick(d.next_episode_to_air, EP) || null;
   out.external_ids = pick(d.external_ids, ['imdb_id', 'tvdb_id']) || {};
+  out.networks = (d.networks || []).map((n: any) => n.name).slice(0, 3);
   const de = d['watch/providers']?.results?.DE;
   out['watch/providers'] = { results: de ? { DE: de } : {} };
   const recs = (r: any) => ({ results: (r?.results || []).slice(0, 15).map((x: any) => ({ ...pick(x, REC), overview: (x.overview || '').slice(0, 300) })) });
@@ -57,7 +58,7 @@ const slimSeason = (s: any) => ({ ...pick(s, ['season_number', 'name', 'air_date
 
 export function getTitle(type: Kind, id: number): Promise<any> {
   return unstable_cache(async () => slimTitle(await tmdb(`/${type}/${id}`, { append_to_response: 'watch/providers,recommendations,similar,external_ids' }, 0)),
-    ['title-v2', type, String(id)], { revalidate: 6 * 3600 })();
+    ['title-v3', type, String(id)], { revalidate: 6 * 3600 })();
 }
 export function getSeason(id: number, season: number): Promise<any> {
   return unstable_cache(async () => slimSeason(await tmdb(`/tv/${id}/season/${season}`, {}, 0)),
