@@ -58,7 +58,7 @@ h2{font-size:22px;letter-spacing:-.01em;margin:0;font-weight:700}
 .ck.on{background:var(--acc)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;padding:0 18px}
 .gp{text-align:left;position:relative;align-self:start;display:block}
-.gp .pt{width:100%;border-radius:10px}
+.gp .pt{width:100%;border-radius:10px;padding:0}
 .gp .ct{font-size:14px;margin-top:6px}
 .gp .st{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);border:2px solid #fff}
 .gp .st svg{width:16px;height:16px}
@@ -209,3 +209,9 @@ a.srch{color:var(--mut)}
 .ask{margin-top:6px;font-size:13px;color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ask span{display:flex;gap:6px}.ask button{height:28px;padding:0 12px;border-radius:14px;background:var(--s3);font-size:13px;font-weight:600}
 .ask button:first-child{background:var(--acc);color:#fff}
+.tech{margin:0 18px}.tech summary{cursor:pointer;color:var(--mut);font-size:14px;padding:8px 0;list-style:none}
+.tech summary::-webkit-details-marker{display:none}.tech summary::after{content:' ›'}.tech[open] summary::after{content:' ⌄'}
+.tech>.set,.tech .diag{margin-left:-18px;margin-right:-18px}
+.qsb{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.qsb button{flex:1 1 auto;height:28px;border-radius:8px;background:var(--s2);font-size:12px;font-weight:600;padding:0 6px;white-space:nowrap}
+.gp[data-s=watching] .qsb .on{background:var(--acc);color:#fff}.gp[data-s=watch] .qsb .on{background:var(--ink);color:#000}

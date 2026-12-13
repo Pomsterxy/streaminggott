@@ -9,28 +9,47 @@ import { PAID, isActive } from '@/lib/services';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Profil() {
+const SEG: [string, string][] = [['interessen', 'Interessen'], ['dienste', 'Dienste'], ['app', 'Einstellungen']];
+const row = { gridTemplateColumns: 'minmax(0,1fr) auto' };
+
+export default async function Profil({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
+  const { t: raw } = await searchParams;
+  const t = SEG.some(([k]) => k === raw) ? raw! : 'interessen';
   let s;
   try { s = await getSettings(); } catch (e: any) { return <><Header title="Profil" /><div className="err">{e.message}</div></>; }
   const services = PAID.map(x => ({ key: x.key, name: x.name, color: x.color, active: isActive(x.key, s.services), price: s.prices[x.key] ?? x.price ?? 0 }));
   return (
     <>
-      <Header title="Profil" sub="Interessen, Dienste und Einstellungen" />
-      <section className="sec" style={{ marginTop: 6 }}><div className="set"><SettingToggle name="trashFocus" label="Trash-TV-Fokus" sub="Deutsche Reality- und Trash-Formate zuerst: bei Tipps, im TV-Programm und bei YouTube" initial={s.trashFocus !== false} /></div></section>
-      <section className="sec"><div className="sh"><h2>Deine Interessen</h2></div><InterestEditor initial={s.interests} /></section>
-      <section className="sec"><div className="sh"><h2>Deine Dienste</h2><small>Preis pro Monat</small></div><ServiceEditor services={services} />
-        <div className="set" style={{ marginTop: 10 }}><Link href="/abo" className="sr" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}><span>Abo-Check: lohnen sich deine Abos?</span><span className="cs">›</span></Link></div></section>
-      <section className="sec">
-        <div className="set">
-          <SpoilerToggle initial={s.spoiler} />
-          <ResetHidden count={(s.hidden || []).length} />
-          <Link href="/start" className="sr" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}><span>Schnellstart erneut öffnen</span><span className="cs">›</span></Link>
-          <a href="/entwurf/" className="sr" style={{ gridTemplateColumns: 'minmax(0,1fr) auto' }}><span>Klickbaren Entwurf ansehen</span><span className="cs">›</span></a>
-          <form method="post" action="/api/logout" style={{ display: 'contents' }}><button className="sr" style={{ gridTemplateColumns: 'minmax(0,1fr)', color: 'var(--red)' }}>Abmelden</button></form>
-        </div>
-      </section>
-      <section className="sec"><div className="sh"><h2>Ladezeiten</h2></div><Suspense fallback={<p className="note">Misst …</p>}><Diag /></Suspense></section>
-      <p className="foot-n">Streaminggott · Stufe 5<br />Film- und Seriendaten: TMDB. Diese App nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert. Verfügbarkeit bei Streamingdiensten: JustWatch. TV-Programm: TVmaze (CC BY-SA).</p>
+      <Header title="Profil" />
+      <nav className="seg" aria-label="Bereiche im Profil">{SEG.map(([k, l]) => <Link key={k} href={k === 'interessen' ? '/profil' : `/profil?t=${k}`} className={t === k ? 'on' : ''} replace>{l}</Link>)}</nav>
+      {t === 'interessen' && <>
+        <section className="sec" style={{ marginTop: 14 }}><div className="set"><SettingToggle name="trashFocus" label="Trash-TV-Fokus" sub="Deutsche Reality- und Trash-Formate zuerst: bei Tipps, im TV-Programm und bei YouTube" initial={s.trashFocus !== false} /></div></section>
+        <section className="sec"><InterestEditor initial={s.interests} /></section>
+        {(s.hidden || []).length > 0 && <section className="sec"><div className="set"><ResetHidden count={(s.hidden || []).length} /></div></section>}
+      </>}
+      {t === 'dienste' && <>
+        <section className="sec" style={{ marginTop: 14 }}><div className="sh"><h2>Deine Dienste</h2><small>Preis pro Monat</small></div><ServiceEditor services={services} /></section>
+        <section className="sec"><div className="set"><Link href="/abo" className="sr" style={row}><span>Abo-Check: lohnen sich deine Abos?</span><span className="cs">›</span></Link></div></section>
+      </>}
+      {t === 'app' && <>
+        <section className="sec" style={{ marginTop: 14 }}>
+          <div className="set">
+            <SpoilerToggle initial={s.spoiler} />
+            <Link href="/entdecken/kanaele" className="sr" style={row}><span>Deine YouTube-Kanäle</span><span className="cs">{(s.channels || []).length} ›</span></Link>
+            <Link href="/kalender" className="sr" style={row}><span>Im iPhone-Kalender abonnieren</span><span className="cs">›</span></Link>
+            <Link href="/start" className="sr" style={row}><span>Schnellstart erneut öffnen</span><span className="cs">›</span></Link>
+            <form method="post" action="/api/logout" style={{ display: 'contents' }}><button className="sr" style={{ gridTemplateColumns: 'minmax(0,1fr)', color: 'var(--red)' }}>Abmelden</button></form>
+          </div>
+        </section>
+        <section className="sec">
+          <details className="tech">
+            <summary>Technik und Ladezeiten</summary>
+            <Suspense fallback={<p className="note">Misst …</p>}><Diag /></Suspense>
+            <div className="set" style={{ marginTop: 10 }}><a href="/entwurf/" className="sr" style={row}><span>Klickbaren Entwurf ansehen</span><span className="cs">›</span></a></div>
+          </details>
+        </section>
+        <p className="foot-n">Streaminggott<br />Film- und Seriendaten: TMDB. Diese App nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert. Verfügbarkeit bei Streamingdiensten: JustWatch. TV-Programm: TVmaze (CC BY-SA).</p>
+      </>}
     </>
   );
 }

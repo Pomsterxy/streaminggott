@@ -15,7 +15,9 @@ export async function POST(req: NextRequest) {
       if (list === 'watching' && type === 'tv' && !(await getSeen(id)).size) {
         try {
           const tv = await getTitle('tv', id); const last = tv?.last_episode_to_air;
-          if (last && last.season_number > 1) await markSeen(id, episodesBefore(tv, last.season_number - 1, 9999));
+          // Auf dem aktuellen Stand: alles bis zur letzten ausgestrahlten Folge; sonst nur frühere Staffeln.
+          if (last && b.upToDate) await markSeen(id, episodesBefore(tv, last.season_number, last.episode_number));
+          else if (last && last.season_number > 1) await markSeen(id, episodesBefore(tv, last.season_number - 1, 9999));
         } catch { /* Fortschritt kann später gesetzt werden */ }
       }
     }
