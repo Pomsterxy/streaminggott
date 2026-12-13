@@ -98,10 +98,13 @@ async function Docs() {
           <div key={d.id}>
             {head && <h3 className="dday">{head}</h3>}
             <a className="doc" href={d.url} target="_blank" rel="noopener noreferrer">
-              <div className="cs">{d.topic}</div>
-              <div className="ct" style={{ margin: 0 }}>{d.title}</div>
-              {d.desc && <p>{d.desc}</p>}
-              <div className="tag">{time} Uhr · {d.min} Min · ARD Mediathek ›</div>
+              <span className="still"><img src={`/api/thumb?u=${encodeURIComponent(d.url)}`} alt="" loading="lazy" decoding="async" /><b>{d.min} Min</b></span>
+              <div>
+                <div className="cs">{d.topic}</div>
+                <div className="ct" style={{ margin: 0 }}>{d.title}</div>
+                {d.desc && <p>{d.desc}</p>}
+                <div className="tag">{time} Uhr · ARD Mediathek ›</div>
+              </div>
             </a>
           </div>
         );
