@@ -2,7 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { post } from '@/lib/client';
-import { IPlus, ICheck } from './icons';
+import { ICheck } from './icons';
 
 export default function ListButtons({ type, id, title, poster, list }: { type: string; id: number; title: string; poster: string | null; list: string | null }) {
   const router = useRouter();
@@ -15,13 +15,15 @@ export default function ListButtons({ type, id, title, poster, list }: { type: s
     setCur(next); setErr('');
     start(async () => { try { await post('/api/list', { type, id, title, poster, list: next }); router.refresh(); } catch (e: any) { setErr(e.message); setCur(prev); } });
   };
+  // Ein Status-Umschalter statt vier Knöpfen; erneutes Tippen auf den aktiven Status hebt ihn auf.
+  const opts: [string, string][] = type === 'tv' ? [['watching', 'Schaue ich'], ['watch', 'Watchlist'], ['done', 'Fertig']] : [['watch', 'Watchlist'], ['done', 'Gesehen']];
   return (
     <>
-      <div className="row2" style={{ marginTop: 14 }}>
-        {type === 'tv' && <button className={`sm ${cur === 'watching' ? 'on' : 'p'}`} disabled={pending} onClick={() => set('watching')}>{cur === 'watching' ? <><ICheck />Schaue ich</> : 'Schaue ich'}</button>}
-        <button className={`sm ${cur === 'watch' ? 'on' : ''}`} disabled={pending} onClick={() => set('watch')}>{cur === 'watch' ? <><ICheck />Auf der Watchlist</> : <><IPlus />Watchlist</>}</button>
-      </div>
-      {cur && <div className="row2" style={{ marginTop: 8 }}><button className={`sm ${cur === 'done' ? 'on' : ''}`} disabled={pending} onClick={() => set('done')}>{cur === 'done' ? 'Fertig geschaut' : 'Fertig / pausiert'}</button><button className="sm" disabled={pending} onClick={() => apply(null)}>Aus Listen entfernen</button></div>}
+      <nav className="seg stat" aria-label="Status" style={{ marginTop: 14 }}>
+        {opts.map(([k, l]) => <button key={k} className={cur === k ? 'on' : ''} disabled={pending} aria-pressed={cur === k} onClick={() => set(k)}>{cur === k && <ICheck />}{l}</button>)}
+      </nav>
+      {cur ? <button className="lnk" disabled={pending} onClick={() => apply(null)}>Aus deinen Listen entfernen</button>
+        : <p className="note" style={{ marginTop: 6 }}>Noch in keiner Liste. Tippe auf einen Status.</p>}
       {err && <p className="note" style={{ color: 'var(--red)' }}>{err}</p>}
     </>
   );
