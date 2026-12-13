@@ -49,7 +49,7 @@ export default async function Titel({ params, searchParams }: { params: Promise<
       <div className="hero" style={{ marginTop: 'calc(-14px - env(safe-area-inset-top, 0px))' }}>{hero && <img src={hero} alt="" />}</div>
       <div className="dh"><Poster path={d.poster_path} title={title} width={96} /><div><h1>{title}</h1><div className="cs">{meta}</div></div></div>
       {d.overview && <p className="desc">{d.overview}</p>}
-      {p?.upcoming && <p className="note" style={{ marginTop: 8, color: 'var(--acc2)' }}>Nächste Folge: S{p.upcoming.season_number} F{p.upcoming.episode_number}, {rel(p.upcoming.air_date)}</p>}
+      {p?.upcoming && <p className="note" style={{ marginTop: 8, color: 'var(--ink)' }}>Nächste Folge: S{p.upcoming.season_number} F{p.upcoming.episode_number}, {rel(p.upcoming.air_date)}</p>}
       <ListButtons type={type} id={id} title={title} poster={d.poster_path || null} list={item?.list || null} />
 
       <section className="sec">

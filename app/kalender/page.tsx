@@ -61,9 +61,9 @@ export default async function Kalender() {
               <div>
                 <div className="ct" style={{ margin: 0 }}>{e.title}</div>
                 <div className="cs">{e.label}</div>
-                {e.kind === 'tv' ? <span className="tag">Im TV</span> : e.sub ? (e.color ? <SvcTag name={e.sub} color={e.color} /> : <div className="cs" style={{ fontSize: 13 }}>{e.sub}</div>) : null}
+                {e.kind === 'tv' ? <span className="lbl">Im TV</span> : e.sub ? (e.color ? <SvcTag name={e.sub} color={e.color} /> : <div className="cs" style={{ fontSize: 13 }}>{e.sub}</div>) : null}
               </div>
-              {e.kind === 'start' ? <span className="tag">Start</span> : <span />}
+              {e.kind === 'start' ? <span className="lbl">Start</span> : <span />}
             </>;
             return e.href ? <Link key={e.uid} href={e.href} className="li">{body}</Link> : <div key={e.uid} className="li">{body}</div>;
           })}
@@ -114,7 +114,7 @@ async function Radar({ mine }: { mine: Set<number> }) {
                 <div className="cs">{radarWhen(r.date)} · {r.label}</div>
                 {r.network && <div className="cs" style={{ fontSize: 13 }}>{r.network}</div>}
               </div>
-              {r.mine ? <span className="tag">In deinen Listen</span> : r.kind === 'neu' ? <span className="tag">Neu</span> : <span />}
+              {r.mine ? <span className="lbl">In deinen Listen</span> : r.kind === 'neu' ? <span className="lbl">Neu</span> : <span />}
             </Link>
           ))}
         </section>

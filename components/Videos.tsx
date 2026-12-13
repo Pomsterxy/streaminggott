@@ -9,7 +9,7 @@ export function VideoRow({ videos }: { videos: Video[] }) {
         <div className="art">{v.thumb && <img src={v.thumb} alt="" loading="lazy" />}<span className="yt"><IPlay /></span></div>
         <div className="ct">{v.title}</div>
         <div className="cs">{v.channel}{v.date ? ` · ${rel(v.date)}` : ''}</div>
-        <span className="tag">{v.reason}</span>
+        <span className="lbl">{v.reason}</span>
       </a>))}
     </div>
   );
