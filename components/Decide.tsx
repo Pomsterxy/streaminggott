@@ -41,11 +41,11 @@ export default function Decide({ options, moods, genres }: { options: Option[]; 
   return (
     <>
       <div className="pg"><div className="lab">Wie viel Zeit hast du?</div>
-        <div className="chips">{TIMES.map(([k, l]) => <button key={k} className="chip" aria-pressed={time === k} onClick={() => reset(() => setTime(k))}>{l}</button>)}</div></div>
+        <div className="chips wrap">{TIMES.map(([k, l]) => <button key={k} className="chip" aria-pressed={time === k} onClick={() => reset(() => setTime(k))}>{l}</button>)}</div></div>
       <div className="pg"><div className="lab">Worauf hast du Lust?</div>
-        <div className="chips">{moods.map(m => <button key={m} className="chip" aria-pressed={mood === m} onClick={() => reset(() => setMood(mood === m ? null : m))}>{cap(m)}</button>)}</div></div>
+        <div className="chips wrap">{moods.map(m => <button key={m} className="chip" aria-pressed={mood === m} onClick={() => reset(() => setMood(mood === m ? null : m))}>{cap(m)}</button>)}</div></div>
       <div className="pg"><div className="lab">Genre</div>
-        <div className="chips">{genres.map(g => <button key={g} className="chip" aria-pressed={genre === g} onClick={() => reset(() => setGenre(genre === g ? null : g))}>{g}</button>)}</div></div>
+        <div className="chips wrap">{genres.map(g => <button key={g} className="chip" aria-pressed={genre === g} onClick={() => reset(() => setGenre(genre === g ? null : g))}>{g}</button>)}</div></div>
       <p className="note" style={{ marginTop: 10 }}>{match.length === 0 ? 'Dazu passt gerade nichts. Lockere einen Filter.' : `${match.length} ${match.length === 1 ? 'Möglichkeit passt' : 'Möglichkeiten passen'}.`}</p>
 
       {cur ? (

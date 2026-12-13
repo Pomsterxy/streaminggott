@@ -24,7 +24,7 @@ export default function TvRow({ a, missed, showDay }: { a: TvPick; missed?: bool
         </Link>
         <div className="tvm">
           {live && <span className="live">Läuft</span>}
-          {a.why && <span className="tag">{a.why}</span>}
+          {a.why && <span className="lbl">{a.why}</span>}
           {cu && (cu.url.startsWith('/') ? <Link href={cu.url} className="tag">Bei {cu.name} ›</Link> : <a href={cu.url} target="_blank" rel="noopener noreferrer" className="tag">Nachschauen: {cu.name} ›</a>)}
         </div>
       </div>

@@ -43,7 +43,7 @@ async function Main() {
   const { tracked, error } = data;
   const neu = tracked.filter(t => t.it.list === 'watching' && t.p && t.p.unseen > 0)
     .sort((a, b) => (b.p!.lastAir || '').localeCompare(a.p!.lastAir || ''));
-  const bald = upcomingOf(tracked, 14);
+  const bald = upcomingOf(tracked, 14).slice(0, 5);
   const frei = tracked.filter(t => t.it.list === 'watch' && t.it.avail_since && dayDiff(t.it.avail_since) >= -14)
     .sort((a, b) => b.it.avail_since!.localeCompare(a.it.avail_since!));
   const zurueck = tracked.filter(t => t.auto === 'zurück');
@@ -63,18 +63,18 @@ async function Main() {
               <div className="cs">S{n.season} · F{n.episode}{ep?.runtime ? ` · ${ep.runtime} Min` : ''}{p.lastAir ? ` · zuletzt ${rel(p.lastAir)}` : ''}</div>
               {pr && <SvcTag name={pr.name} color={pr.color} />}
             </Link>);
-        })}</div> : <p className="note">Keine ungesehenen Folgen. Serien legst du über die Suche unter „Schaue ich“ ab.</p>}
+        })}</div> : <p className="note">Keine ungesehenen Folgen. <Link href="/suche" className="tag">Serie hinzufügen ›</Link></p>}
       </section>
       <section className="sec" style={{ marginTop: 14 }}>
         <Link href="/entscheiden" className="dec"><IDice />Kann nicht entscheiden? <i>›</i></Link>
       </section>
       <section className="sec">
-        <div className="sh"><h2>Heute im TV</h2><Link href="/tv" className="tag" style={{ fontSize: 15 }}>Programm</Link></div>
+        <div className="sh"><h2>Heute im TV</h2><Link href="/tv" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
         <Suspense fallback={<Skel rows={3} />}><TvToday tracked={tracked} settings={data.settings} /></Suspense>
       </section>
       <Suspense fallback={<section className="sec"><div className="sh"><h2>{data.settings.trashFocus !== false ? 'Trash-TV für dich' : 'Für dich'}</h2></div><Skel /></section>}><TipsRow tracked={tracked} settings={data.settings} /></Suspense>
       <section className="sec">
-        <div className="sh"><h2>Demnächst</h2><small>14 Tage</small></div>
+        <div className="sh"><h2>Demnächst</h2><Link href="/kalender" className="tag" style={{ fontSize: 15 }}>Kalender</Link></div>
         <div className="dl">{bald.length ? bald.map(u => (
           <Link key={u.t.it.media_type + u.t.it.tmdb_id + u.date} href={`/titel/${u.t.it.media_type}/${u.t.it.tmdb_id}`} className="day">
             <div className="dn">{dayNum(u.date)}<small>{rel(u.date)}</small></div>
@@ -105,7 +105,7 @@ async function TvToday({ tracked, settings }: { tracked: Tracked[]; settings: Se
   // Heute im TV: noch nicht vorbei, nach Relevanz, dann Uhrzeit.
   const tv = airings ? rateAirings(airings, tracked, settings)
     .filter(a => a.score > 0 && Date.parse(a.stamp) + a.runtime * 60000 > Date.now())
-    .sort((a, b) => b.score - a.score || a.stamp.localeCompare(b.stamp)).slice(0, 6)
+    .sort((a, b) => b.score - a.score || a.stamp.localeCompare(b.stamp)).slice(0, 3)
     .sort((a, b) => a.stamp.localeCompare(b.stamp)) : [];
   const in7 = new Date(Date.parse(todayDE() + 'T12:00:00Z') + 7 * 864e5).toISOString().slice(0, 10);
   const sport = sportBetween(todayDE(), in7);
@@ -137,21 +137,15 @@ function TipCards({ tips }: { tips: Tip[] }) {
 async function TipsRow({ tracked, settings }: { tracked: Tracked[]; settings: Settings }) {
   const all = await getTipsCached(settings, tracked, 40).catch(() => [] as Tip[]);
   if (!all.length) return null;
+  // Eine Reihe: bei Trash-TV-Fokus die deutschen Trash-Formate, sonst die besten Tipps.
   const focus = settings.trashFocus !== false;
-  // Trash-TV-Fokus: deutsche Trash-Formate bekommen eine eigene Reihe vorneweg.
-  const trash = focus ? all.filter(x => x.trash).slice(0, 12) : [];
-  const rest = all.filter(x => !trash.includes(x)).slice(0, focus ? 8 : 10);
+  const trash = focus ? all.filter(x => x.trash) : [];
+  const row = (trash.length >= 4 ? trash : all).slice(0, 12);
   return (
-    <>
-      {trash.length > 0 && <section className="sec">
-        <div className="sh"><h2>Trash-TV für dich</h2><Link href="/tipps?t=trash" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
-        <TipCards tips={trash} />
-      </section>}
-      {rest.length > 0 && <section className="sec">
-        <div className="sh"><h2>{trash.length ? 'Weitere Tipps' : 'Für dich'}</h2><Link href="/tipps" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
-        <TipCards tips={rest} />
-      </section>}
-    </>
+    <section className="sec">
+      <div className="sh"><h2>{trash.length >= 4 ? 'Trash-TV für dich' : 'Für dich'}</h2><Link href={trash.length >= 4 ? '/tipps?t=trash' : '/tipps'} className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
+      <TipCards tips={row} />
+    </section>
   );
 }
 

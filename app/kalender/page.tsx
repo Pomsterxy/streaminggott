@@ -18,11 +18,26 @@ const dayTitle = (iso: string) => {
   return n === 0 ? `Heute · ${d.split(', ')[1]}` : n === 1 ? `Morgen · ${d.split(', ')[1]}` : d;
 };
 
+/** TV-Ausstrahlungen derselben Serie zur selben Zeit auf demselben Sender (ab 3×) als ein Eintrag. */
+function foldReruns(events: CalEvent[]): CalEvent[] {
+  const groups = new Map<string, CalEvent[]>();
+  for (const e of events) if (e.kind === 'tv') { const k = `${e.title}|${e.time}|${e.sub}`; groups.set(k, [...(groups.get(k) || []), e]); }
+  const drop = new Set<string>();
+  for (const g of groups.values()) {
+    if (g.length < 3) continue;
+    const last = g[g.length - 1].date;
+    const bis = new Date(last + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
+    g[0].label = `${g[0].time} · ${g[0].sub} · ${g.length}× bis ${bis}`;
+    g.slice(1).forEach(e => drop.add(e.uid));
+  }
+  return events.filter(e => !drop.has(e.uid));
+}
+
 export default async function Kalender() {
   let data;
   try { data = await loadTracked(); }
   catch (e: any) { return <><Header title="Kalender" /><div className="err">{e.message}</div></>; }
-  const events = await allEvents(data.tracked, data.settings, 0, 30);
+  const events = foldReruns(await allEvents(data.tracked, data.settings, 0, 30));
   const days = new Map<string, CalEvent[]>();
   events.forEach(e => days.set(e.date, [...(days.get(e.date) || []), e]));
 
@@ -46,9 +61,9 @@ export default async function Kalender() {
               <div>
                 <div className="ct" style={{ margin: 0 }}>{e.title}</div>
                 <div className="cs">{e.label}</div>
-                {e.kind === 'tv' ? <span className="tag">Im TV</span> : e.sub ? (e.color ? <SvcTag name={e.sub} color={e.color} /> : <div className="cs" style={{ fontSize: 13 }}>{e.sub}</div>) : null}
+                {e.kind === 'tv' ? <span className="lbl">Im TV</span> : e.sub ? (e.color ? <SvcTag name={e.sub} color={e.color} /> : <div className="cs" style={{ fontSize: 13 }}>{e.sub}</div>) : null}
               </div>
-              {e.kind === 'start' ? <span className="tag">Start</span> : <span />}
+              {e.kind === 'start' ? <span className="lbl">Start</span> : <span />}
             </>;
             return e.href ? <Link key={e.uid} href={e.href} className="li">{body}</Link> : <div key={e.uid} className="li">{body}</div>;
           })}
@@ -99,7 +114,7 @@ async function Radar({ mine }: { mine: Set<number> }) {
                 <div className="cs">{radarWhen(r.date)} · {r.label}</div>
                 {r.network && <div className="cs" style={{ fontSize: 13 }}>{r.network}</div>}
               </div>
-              {r.mine ? <span className="tag">In deinen Listen</span> : r.kind === 'neu' ? <span className="tag">Neu</span> : <span />}
+              {r.mine ? <span className="lbl">In deinen Listen</span> : r.kind === 'neu' ? <span className="lbl">Neu</span> : <span />}
             </Link>
           ))}
         </section>

@@ -13,12 +13,19 @@ export default function EpisodeList({ id, season, eps, spoiler, tracked }: { id:
   const [seen, setSeen] = useState<Record<number, boolean>>(Object.fromEntries(eps.map(e => [e.n, e.seen])));
   const [shown, setShown] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState<number | null>(null);
+  // Nach dem Abhaken einer späteren Folge: Frage, ob die Folgen davor auch gesehen sind.
+  const [ask, setAsk] = useState<{ n: number; k: number } | null>(null);
   const toggle = async (n: number) => {
-    const v = !seen[n]; setSeen({ ...seen, [n]: v }); setBusy(n);
-    try { await post('/api/seen', { id, season, episode: n, seen: v }); router.refresh(); } catch { setSeen(s => ({ ...s, [n]: !v })); } finally { setBusy(null); }
+    const v = !seen[n]; setSeen({ ...seen, [n]: v }); setBusy(n); setAsk(null);
+    const before = eps.filter(e => e.n < n && e.aired && !seen[e.n]).length;
+    try {
+      await post('/api/seen', { id, season, episode: n, seen: v });
+      if (v && tracked && before > 0) setAsk({ n, k: before });
+      router.refresh();
+    } catch { setSeen(s => ({ ...s, [n]: !v })); } finally { setBusy(null); }
   };
   const upTo = async (n: number) => {
-    const next = { ...seen }; eps.forEach(e => { if (e.n <= n) next[e.n] = true; }); setSeen(next); setBusy(n);
+    const next = { ...seen }; eps.forEach(e => { if (e.n <= n) next[e.n] = true; }); setSeen(next); setBusy(n); setAsk(null);
     try { await post('/api/seen', { id, season, episode: n, upTo: true }); router.refresh(); } finally { setBusy(null); }
   };
   const firstUnseen = eps.find(e => e.aired && !seen[e.n])?.n;
@@ -35,7 +42,8 @@ export default function EpisodeList({ id, season, eps, spoiler, tracked }: { id:
             <div>
               <div className={`t ${sp ? 'sp' : ''}`}>{e.n}. {e.name || `Folge ${e.n}`}</div>
               <div className="cs" style={{ fontSize: 13 }}>{e.aired ? fmt(e.date) : `Erscheint ${fmt(e.date)}`}{e.runtime ? ` · ${e.runtime} Min` : ''}</div>
-              {tracked && e.aired && !seen[e.n] && e.n !== firstUnseen ? <button className="up" onClick={() => upTo(e.n)} disabled={busy !== null}>Bis hier gesehen</button> : null}
+              {ask?.n === e.n && <div className="ask">Die {ask.k === 1 ? 'Folge' : `${ask.k} Folgen`} davor auch gesehen?
+                <span><button onClick={() => upTo(e.n)} disabled={busy !== null}>Ja</button><button onClick={() => setAsk(null)}>Nein</button></span></div>}
             </div>
             {e.aired ? <button className={`ck ${seen[e.n] ? 'on' : ''}`} onClick={() => toggle(e.n)} disabled={busy !== null} aria-label={`Folge ${e.n} ${seen[e.n] ? 'nicht gesehen' : 'gesehen'}`}><ICheck /></button> : <span />}
           </div>

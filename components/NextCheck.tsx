@@ -8,9 +8,9 @@ export default function NextCheck({ id, season, episode }: { id: number; season:
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
-    <button className={`ck ${busy ? 'on' : ''}`} disabled={busy} aria-label={`S${season} F${episode} als gesehen markieren`}
+    <button className={`ckw`} disabled={busy} aria-label={`S${season} F${episode} als gesehen markieren`}
       onClick={async () => { setBusy(true); try { await post('/api/seen', { id, season, episode }); } finally { router.refresh(); setTimeout(() => setBusy(false), 600); } }}>
-      <ICheck />
+      <span className={`ck ${busy ? 'on' : ''}`}><ICheck /></span><small>F{episode} gesehen</small>
     </button>
   );
 }

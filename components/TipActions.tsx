@@ -17,7 +17,7 @@ export default function TipActions({ type, id, title, poster }: { type: string; 
       setTimeout(() => router.refresh(), 700);
     } catch { setState(''); }
   };
-  if (state === 'added') return <span className="tag">Auf der Watchlist ✓</span>;
+  if (state === 'added') return <span className="lbl">Auf der Watchlist ✓</span>;
   if (state === 'hidden') return <span className="cs">Ausgeblendet</span>;
   return (
     <div className="ta">
