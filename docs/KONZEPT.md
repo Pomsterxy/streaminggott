@@ -229,6 +229,8 @@ Der Tab „Entdecken“ ersetzt „Suche“ in der Leiste unten. Die Suche ist o
 - **Trash-TV läuft gerade:** deutsche Reality-Formate mit laufender Staffel. Quelle ist TMDB: Genre Reality aus Deutschland mit Sendeterminen zwischen 21 Tagen zurück und 14 Tagen voraus, dazu die bekannten Trash-Formate. Jede Show zeigt Sender, Dienst und die nächste Folge. „Läuft“ steht vor „Startet“ und „Neue Folge“. Die Liste wird 3 Stunden zwischengespeichert.
 - **NDR-Dokus:** Dokus und Reportagen des NDR ab 20 Minuten, die neuesten oben, nach Tagen gruppiert. Ein Tipp öffnet die Sendung in der ARD Mediathek. Quelle ist die öffentliche Suche von MediathekViewWeb. Die API ist nicht offiziell dokumentiert, Fehler werden deshalb abgefangen. Nachrichten, Magazine, Talkshows und Doppelfassungen (Audiodeskription, Gebärdensprache) werden herausgefiltert. Die Liste wird 30 Minuten zwischengespeichert.
 
+- **YouTube:** dritter Reiter in „Entdecken“. „Deine Kanäle“ zeigt die neuesten Videos der Kanäle, die du in der App einträgst (Name, @Handle oder Link). Die Videos kommen aus den öffentlichen RSS-Feeds von YouTube, ohne Anmeldung und ohne Kontingent; Shorts fallen weg, jeder Feed wird 30 Minuten zwischengespeichert. Ein Tipp auf einen Kanal filtert die Liste. „Vorschläge“ zeigt die bisherigen YouTube-Tipps (braucht `YOUTUBE_API_KEY`). Mit Schlüssel klappt die Kanalsuche auch über den Namen, ohne Schlüssel am besten über @Handle oder Link.
+
 ## 10. Bewusst nicht in Version 1
 
 - KI-Beratung bzw. Chat
