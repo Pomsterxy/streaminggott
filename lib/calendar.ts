@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import { getSeason } from './tmdb';
 import { todayDE, dayDiff } from './date';
 import { mainProvider, type Tracked } from './data';
@@ -18,6 +19,19 @@ const fromTracked = (t: Tracked) => {
 };
 
 const named = (n?: string) => !!n && !/^(folge|episode)\s*\d+$/i.test(n.trim());
+
+type MyAiring = { id: number; key: string; date: string; time: string; stamp: string; runtime: number; channel: string; season: number | null; number: number | null };
+/**
+ * TV-Ausstrahlungen deiner Titel. Das Durchsuchen des Programms vieler Tage ist der teuerste Schritt
+ * im Kalender; das schlanke Ergebnis wird deshalb 3 Stunden gespeichert (neu bei geänderten Listen).
+ */
+function myAirings(tracked: Tracked[], settings: Settings, from: number, to: number): Promise<MyAiring[]> {
+  const sig = tracked.map(t => `${t.it.media_type}-${t.it.tmdb_id}`).sort().join(',');
+  return unstable_cache(async () => rateAirings(await scheduleDays(from, to), tracked, settings).filter(a => a.mine).map(a => ({
+    id: a.id, key: `${a.mine!.it.media_type}-${a.mine!.it.tmdb_id}`, date: a.date, time: a.time, stamp: a.stamp, runtime: a.runtime,
+    channel: a.channel, season: a.season, number: a.number,
+  })), ['my-airings-v1', todayDE(), String(from), String(to), sig], { revalidate: 3 * 3600 })();
+}
 
 /** Alle angekündigten Termine deiner Titel: jede kommende Folge, Staffelstarts und Filmstarts. */
 export async function calendarEvents(tracked: Tracked[], from = 0, to = 30): Promise<CalEvent[]> {
@@ -60,11 +74,14 @@ export async function extraEvents(tracked: Tracked[], settings: Settings, from =
   const out: CalEvent[] = [];
   const tvFrom = Math.max(from, -1), tvTo = Math.min(to, 13);
   if (tvTo >= tvFrom) {
-    const air = rateAirings(await scheduleDays(tvFrom, tvTo), tracked, settings).filter(a => a.mine);
-    for (const a of air) out.push({
-      ...fromTracked(a.mine!), kind: 'tv', date: a.date, time: a.time, stamp: a.stamp, runtime: a.runtime, uid: `tv${a.id}`,
+    const byId = new Map(tracked.map(t => [`${t.it.media_type}-${t.it.tmdb_id}`, t]));
+    for (const a of await myAirings(tracked, settings, tvFrom, tvTo)) {
+      const t = byId.get(a.key);
+      if (t) out.push({
+      ...fromTracked(t), kind: 'tv', date: a.date, time: a.time, stamp: a.stamp, runtime: a.runtime, uid: `tv${a.id}`,
       sub: a.channel, color: undefined, label: `${a.time} · ${a.channel}${a.season && a.number ? ` · S${a.season} F${a.number}` : ''}`,
     });
+    }
   }
   const inRange = (iso: string) => dayDiff(iso) >= from && dayDiff(iso) <= to;
   for (const e of SPORT) {
