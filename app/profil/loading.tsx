@@ -1,2 +1,2 @@
-// Platzhalter beim Wechsel in diesen Bereich (nicht für Heute: dort würde er die Weiterleitung zum Schnellstart blockieren).
+// Platzhalter beim Wechsel in diesen Bereich, erscheint sofort bis die Seite da ist.
 export { default } from '@/components/LoadingScreen';
