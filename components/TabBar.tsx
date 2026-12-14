@@ -21,6 +21,16 @@ export default function TabBar() {
   const [pending, setPending] = useState<string | null>(null);
   const touch = useRef<{ x: number; y: number; href: string } | null>(null);
   useEffect(() => { setPending(null); }, [path]);
+  // Die vorbereiteten Ladebildschirme der Tabs verfallen nach einigen Minuten. Ohne sie wartet ein Tipp
+  // auf die ganze Seite. Deshalb beim Start, beim Zurückkehren in die App und alle 4 Minuten neu vorbereiten.
+  useEffect(() => {
+    const warm = () => { if (document.visibilityState === 'visible') TABS.forEach(t => router.prefetch(t.href)); };
+    warm();
+    const iv = setInterval(warm, 4 * 60 * 1000);
+    document.addEventListener('visibilitychange', warm);
+    addEventListener('pageshow', warm);
+    return () => { clearInterval(iv); document.removeEventListener('visibilitychange', warm); removeEventListener('pageshow', warm); };
+  }, [router]);
   useEffect(() => {
     if (!pending) return;
     // Auch Wechsel, die nur die Adresse hinter „?“ ändern (z. B. Entdecken › NDR zurück zu Trash), beenden das Warten.

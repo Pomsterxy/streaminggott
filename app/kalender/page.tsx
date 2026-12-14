@@ -34,13 +34,7 @@ function foldReruns(events: CalEvent[]): CalEvent[] {
 }
 
 export default async function Kalender() {
-  let data;
-  try { data = await loadTracked(); }
-  catch (e: any) { return <><Header title="Kalender" /><div className="err">{e.message}</div></>; }
-  const events = foldReruns(await allEvents(data.tracked, data.settings, 0, 30));
-  const days = new Map<string, CalEvent[]>();
-  events.forEach(e => days.set(e.date, [...(days.get(e.date) || []), e]));
-
+  // Kopf und Abo-Karte sofort; Termine und Trash-Radar werden nachgeladen (die Seite erscheint so ohne Wartezeit).
   const h = await headers();
   const host = h.get('x-forwarded-host') || h.get('host') || 'streaminggott.vercel.app';
   const token = await calToken();
@@ -50,6 +44,40 @@ export default async function Kalender() {
   return (
     <>
       <Header title="Kalender" sub="Die nächsten 30 Tage" />
+      <Suspense fallback={<div className="skel" aria-busy="true" aria-label="Lädt" style={{ marginTop: 14 }}><div /><div /><div /><div /></div>}>
+        <Days />
+      </Suspense>
+      <Suspense fallback={<section className="sec"><div className="sh"><h2>Trash-Radar</h2><small>lädt …</small></div></section>}>
+        <RadarSection />
+      </Suspense>
+      <section className="sec">
+        <div className="card">
+          <h3>Im iPhone-Kalender abonnieren</h3>
+          <p>Alle Termine deiner Serien und Filme, ihre TV-Ausstrahlungen und große Sportereignisse landen in deinem Kalender und aktualisieren sich von selbst, auch für die nächsten Monate.</p>
+          <p style={{ marginTop: 8 }}>Neue Trash-Formate und Staffelstarts aus dem Trash-Radar stehen auch drin. Dazu kommen Erinnerungen: jeden Abend um 18 Uhr „Heute neu“ mit allen neuen Folgen des Tages, sonntags um 18 Uhr die Vorschau auf die kommende Woche und 15 Minuten vor jeder TV-Ausstrahlung deiner Serien.</p>
+          {token ? <div className="row2" style={{ marginTop: 12, padding: 0 }}>
+            <a href={webcal} className="sm p">Abonnieren</a>
+            <CopyLink text={https} />
+          </div> : <p style={{ marginTop: 8 }}>Dafür muss in Vercel APP_PASSWORD gesetzt sein.</p>}
+          <p className="cs" style={{ marginTop: 10 }}>Falls „Abonnieren“ nichts tut: Link kopieren, dann Einstellungen › Apps › Kalender › Accounts › Account hinzufügen › Andere › Kalenderabo hinzufügen. Gib den Link an niemanden weiter.</p>
+          <p className="cs" style={{ marginTop: 6 }}>Damit die Erinnerungen klingeln: Einstellungen › Apps › Kalender › Accounts › Abonnierte Kalender › Streaminggott, dort „Hinweise entfernen“ ausschalten.</p>
+        </div>
+      </section>
+      <p className="foot-n">Daten: TMDB · Verfügbarkeit: JustWatch · TV-Programm: <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA) · Sporttermine ohne Gewähr</p>
+    </>
+  );
+}
+
+
+async function Days() {
+  let data;
+  try { data = await loadTracked(); }
+  catch (e: any) { return <div className="err">{e.message}</div>; }
+  const events = foldReruns(await allEvents(data.tracked, data.settings, 0, 30));
+  const days = new Map<string, CalEvent[]>();
+  events.forEach(e => days.set(e.date, [...(days.get(e.date) || []), e]));
+  return (
+    <>
       {data.error && <div className="err">{data.error}</div>}
       {days.size === 0 && <p className="note">Für deine Titel ist in den nächsten 30 Tagen nichts angekündigt.</p>}
       {[...days].map(([date, evs]) => (
@@ -69,25 +97,13 @@ export default async function Kalender() {
           })}
         </section>
       ))}
-      <Suspense fallback={<section className="sec"><div className="sh"><h2>Trash-Radar</h2><small>lädt …</small></div></section>}>
-        <Radar mine={new Set(data.tracked.map(t => t.it.tmdb_id))} />
-      </Suspense>
-      <section className="sec">
-        <div className="card">
-          <h3>Im iPhone-Kalender abonnieren</h3>
-          <p>Alle Termine deiner Serien und Filme, ihre TV-Ausstrahlungen und große Sportereignisse landen in deinem Kalender und aktualisieren sich von selbst, auch für die nächsten Monate.</p>
-          <p style={{ marginTop: 8 }}>Neue Trash-Formate und Staffelstarts aus dem Trash-Radar stehen auch drin. Dazu kommen Erinnerungen: jeden Abend um 18 Uhr „Heute neu“ mit allen neuen Folgen des Tages, sonntags um 18 Uhr die Vorschau auf die kommende Woche und 15 Minuten vor jeder TV-Ausstrahlung deiner Serien.</p>
-          {token ? <div className="row2" style={{ marginTop: 12, padding: 0 }}>
-            <a href={webcal} className="sm p">Abonnieren</a>
-            <CopyLink text={https} />
-          </div> : <p style={{ marginTop: 8 }}>Dafür muss in Vercel APP_PASSWORD gesetzt sein.</p>}
-          <p className="cs" style={{ marginTop: 10 }}>Falls „Abonnieren“ nichts tut: Link kopieren, dann Einstellungen › Apps › Kalender › Accounts › Account hinzufügen › Andere › Kalenderabo hinzufügen. Gib den Link an niemanden weiter.</p>
-          <p className="cs" style={{ marginTop: 6 }}>Damit die Erinnerungen klingeln: Einstellungen › Apps › Kalender › Accounts › Abonnierte Kalender › Streaminggott, dort „Hinweise entfernen“ ausschalten.</p>
-        </div>
-      </section>
-      <p className="foot-n">Daten: TMDB · Verfügbarkeit: JustWatch · TV-Programm: <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA) · Sporttermine ohne Gewähr</p>
     </>
   );
+}
+
+async function RadarSection() {
+  const data = await loadTracked().catch(() => null);
+  return <Radar mine={new Set((data?.tracked || []).map(t => t.it.tmdb_id))} />;
 }
 
 /** Neue Trash-Formate und Staffelstarts der nächsten 6 Monate, nach Monaten. */

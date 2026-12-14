@@ -25,7 +25,11 @@ function toAiring(x: any): Airing | null {
 
 async function loadDay(date: string): Promise<Airing[]> {
   let raw: any[];
-  if (process.env.TMDB_MOCK === '1') raw = (await import('./mock')).mockSchedule(date);
+  if (process.env.TMDB_MOCK === '1') {
+    // Nur für Tests: langsames TV-Programm nachstellen.
+    if (process.env.MOCK_SLOW_MS) await new Promise(r => setTimeout(r, Number(process.env.MOCK_SLOW_MS)));
+    raw = (await import('./mock')).mockSchedule(date);
+  }
   else {
     // Die Rohdaten sind groß; gespeichert wird nur die schlanke Fassung (siehe schedule).
     const r = await fetch(`https://api.tvmaze.com/schedule?country=DE&date=${date}`, { cache: 'no-store' });
