@@ -3,7 +3,7 @@ import Header from './Header';
 import { ISearch } from './icons';
 
 const TABS: [string, string, string][] = [
-  ['trash', 'Trash', '/entdecken'], ['tv', 'TV', '/tv'], ['tipps', 'Für dich', '/tipps'], ['ndr', 'NDR', '/entdecken?t=ndr'], ['yt', 'YouTube', '/entdecken?t=yt'],
+  ['tipps', 'Für dich', '/tipps'], ['tv', 'TV', '/tv'], ['ndr', 'NDR', '/entdecken?t=ndr'], ['yt', 'YouTube', '/entdecken?t=yt'], ['trash', 'Reality', '/entdecken?t=trash'],
 ];
 
 /** Kopf aller Entdecken-Bereiche: Titel, Lupe zur Suche und Umschalter. */

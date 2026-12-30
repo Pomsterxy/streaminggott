@@ -47,14 +47,14 @@ export default async function Kalender() {
       <Suspense fallback={<div className="skel" aria-busy="true" aria-label="Lädt" style={{ marginTop: 14 }}><div /><div /><div /><div /></div>}>
         <Days />
       </Suspense>
-      <Suspense fallback={<section className="sec"><div className="sh"><h2>Trash-Radar</h2><small>lädt …</small></div></section>}>
+      <Suspense fallback={null}>
         <RadarSection />
       </Suspense>
       <section className="sec">
         <div className="card">
           <h3>Im iPhone-Kalender abonnieren</h3>
           <p>Alle Termine deiner Serien und Filme, ihre TV-Ausstrahlungen und große Sportereignisse landen in deinem Kalender und aktualisieren sich von selbst, auch für die nächsten Monate.</p>
-          <p style={{ marginTop: 8 }}>Neue Trash-Formate und Staffelstarts aus dem Trash-Radar stehen auch drin. Dazu kommen Erinnerungen: jeden Abend um 18 Uhr „Heute neu“ mit allen neuen Folgen des Tages, sonntags um 18 Uhr die Vorschau auf die kommende Woche und 15 Minuten vor jeder TV-Ausstrahlung deiner Serien.</p>
+          <p style={{ marginTop: 8 }}>Mit eingeschaltetem Trash-TV-Fokus stehen auch neue Trash-Formate aus dem Trash-Radar drin. Dazu kommen Erinnerungen: jeden Abend um 18 Uhr „Heute neu“ mit allen neuen Folgen des Tages, sonntags um 18 Uhr die Vorschau auf die kommende Woche und 15 Minuten vor jeder TV-Ausstrahlung deiner Serien.</p>
           {token ? <div className="row2" style={{ marginTop: 12, padding: 0 }}>
             <a href={webcal} className="sm p">Abonnieren</a>
             <CopyLink text={https} />
@@ -103,6 +103,8 @@ async function Days() {
 
 async function RadarSection() {
   const data = await loadTracked().catch(() => null);
+  // Trash-Radar nur mit eingeschaltetem Trash-TV-Fokus.
+  if (!data?.settings.trashFocus) return null;
   return <Radar mine={new Set((data?.tracked || []).map(t => t.it.tmdb_id))} />;
 }
 

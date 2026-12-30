@@ -14,7 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
   try {
     const { tracked, settings } = await loadTracked();
     const mine = new Set(tracked.map(t => t.it.tmdb_id));
-    const [own, radar] = await Promise.all([allEvents(tracked, settings, -14, 120), trashRadar(mine, 120).catch(() => [])]);
+    const [own, radar] = await Promise.all([allEvents(tracked, settings, -14, 120), settings.trashFocus ? trashRadar(mine, 120).catch(() => []) : []]);
     const events = [...own, ...radarEvents(radar)].sort((a, b) => a.date.localeCompare(b.date));
     const base = new URL(req.url).origin;
     return new Response(toICS(events, base), {
