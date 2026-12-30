@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
 import DiscoverHead from '@/components/DiscoverHead';
 import { Poster } from '@/components/Poster';
 import AddMini from '@/components/AddMini';
@@ -20,6 +21,8 @@ const Skel = ({ rows = 3 }: { rows?: number }) => <div className="skel" aria-bus
 
 export default async function Entdecken({ searchParams }: { searchParams: Promise<{ t?: string; n?: string; c?: string; v?: string }> }) {
   const sp = await searchParams;
+  // Entdecken beginnt bei „Für dich“; Reality (deutsches Trash-TV) ist nur noch einer der Bereiche.
+  if (!sp.t) redirect('/tipps');
   const ndr = sp.t === 'ndr', yt = sp.t === 'yt';
   const n = Math.min(150, Math.max(25, Number(sp.n) || 25));
   return (

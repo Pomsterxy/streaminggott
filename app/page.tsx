@@ -72,7 +72,7 @@ async function Main() {
         <div className="sh"><h2>Heute im TV</h2><Link href="/tv" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
         <Suspense fallback={<Skel rows={3} />}><TvToday tracked={tracked} settings={data.settings} /></Suspense>
       </section>
-      <Suspense fallback={<section className="sec"><div className="sh"><h2>{data.settings.trashFocus !== false ? 'Trash-TV für dich' : 'Für dich'}</h2></div><Skel /></section>}><TipsRow tracked={tracked} settings={data.settings} /></Suspense>
+      <Suspense fallback={<section className="sec"><div className="sh"><h2>Für dich</h2></div><Skel /></section>}><TipsRow tracked={tracked} settings={data.settings} /></Suspense>
       <section className="sec">
         <div className="sh"><h2>Demnächst</h2><Link href="/kalender" className="tag" style={{ fontSize: 15 }}>Kalender</Link></div>
         <div className="dl">{bald.length ? bald.map(u => (
@@ -137,15 +137,27 @@ function TipCards({ tips }: { tips: Tip[] }) {
 async function TipsRow({ tracked, settings }: { tracked: Tracked[]; settings: Settings }) {
   const all = await getTipsCached(settings, tracked, 40).catch(() => [] as Tip[]);
   if (!all.length) return null;
-  // Eine Reihe: bei Trash-TV-Fokus die deutschen Trash-Formate, sonst die besten Tipps.
-  const focus = settings.trashFocus !== false;
-  const trash = focus ? all.filter(x => x.trash) : [];
-  const row = (trash.length >= 4 ? trash : all).slice(0, 12);
+  // Für dich: Serien und Filme nach deinem Sehverhalten, Dokus in einer eigenen Reihe.
+  // Mit eingeschaltetem Trash-TV-Fokus kommt deutsches Trash-TV als zusätzliche Reihe dazu.
+  const docs = all.filter(x => x.doc);
+  const rest = all.filter(x => !x.doc && !(settings.trashFocus && x.trash));
+  const trash = settings.trashFocus ? all.filter(x => x.trash) : [];
+  const main = (rest.length >= 4 ? rest : all).slice(0, 12);
   return (
-    <section className="sec">
-      <div className="sh"><h2>{trash.length >= 4 ? 'Trash-TV für dich' : 'Für dich'}</h2><Link href={trash.length >= 4 ? '/tipps?t=trash' : '/tipps'} className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
-      <TipCards tips={row} />
-    </section>
+    <>
+      <section className="sec">
+        <div className="sh"><h2>Für dich</h2><Link href="/tipps" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
+        <TipCards tips={main} />
+      </section>
+      {docs.length >= 3 && <section className="sec">
+        <div className="sh"><h2>Dokus für dich</h2><Link href="/tipps?t=doku" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
+        <TipCards tips={docs.slice(0, 12)} />
+      </section>}
+      {trash.length >= 4 && <section className="sec">
+        <div className="sh"><h2>Trash-TV</h2><Link href="/tipps?t=trash" className="tag" style={{ fontSize: 15 }}>Alle</Link></div>
+        <TipCards tips={trash.slice(0, 12)} />
+      </section>}
+    </>
   );
 }
 

@@ -14,7 +14,7 @@ Serien gibt und was im Fernsehen läuft, und die dir dazu passende Tipps nach de
 |---|---|
 | Plattform | Web-App (PWA), auf dem iPhone über „Zum Home-Bildschirm“ installierbar |
 | Nutzer | Nur du, ein Profil, Zugang per Passwort geschützt |
-| **Schwerpunkt** | **Trash-TV und Reality**: Dating-Shows, Promi-Shows, Doku-Soaps, Auswanderer – im Stream (v. a. RTL+ und Joyn) und im linearen TV (RTL, RTLZWEI, VOX, SAT.1, ProSieben …) |
+| **Schwerpunkt** | **Serien und Dokus**: Übersicht, was du schaust und schauen willst, und Tipps nach deinem Sehverhalten (Umbau 30.12.2026). Trash-TV und Reality bleiben als Bereich „Reality“ und lassen sich mit dem Trash-TV-Fokus wieder nach vorne holen |
 | Tipps | Werden von der App selbst berechnet, ohne KI-Dienst. Grundlage sind dein **Interessen-Profil** und **deine Listen** (ähnliche Titel) |
 | Region | Deutschland, deutsche Sprache |
 | Deine Dienste | Prime Video, Disney+, Apple TV+, RTL+, Joyn – plus kostenlos: YouTube, ARD/ZDF-Mediathek, arte, 3sat |

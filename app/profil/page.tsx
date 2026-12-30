@@ -23,7 +23,7 @@ export default async function Profil({ searchParams }: { searchParams: Promise<{
       <Header title="Profil" />
       <nav className="seg" aria-label="Bereiche im Profil">{SEG.map(([k, l]) => <Link key={k} href={k === 'interessen' ? '/profil' : `/profil?t=${k}`} className={t === k ? 'on' : ''} replace>{l}</Link>)}</nav>
       {t === 'interessen' && <>
-        <section className="sec" style={{ marginTop: 14 }}><div className="set"><SettingToggle name="trashFocus" label="Trash-TV-Fokus" sub="Deutsche Reality- und Trash-Formate zuerst: bei Tipps, im TV-Programm und bei YouTube" initial={s.trashFocus !== false} /></div></section>
+        <section className="sec" style={{ marginTop: 14 }}><div className="set"><SettingToggle name="trashFocus" label="Trash-TV-Fokus" sub="Aus: Tipps richten sich nach den Serien und Dokus, die du schaust. An: deutsche Reality- und Trash-Formate zusätzlich nach vorne, auch im TV-Programm, bei YouTube und im Trash-Radar." initial={s.trashFocus} /></div></section>
         <section className="sec"><InterestEditor initial={s.interests} /></section>
         {(s.hidden || []).length > 0 && <section className="sec"><div className="set"><ResetHidden count={(s.hidden || []).length} /></div></section>}
       </>}

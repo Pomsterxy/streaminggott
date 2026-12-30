@@ -8,7 +8,7 @@ const TABS = [
   { href: '/', label: 'Heute', Icon: IHome },
   { href: '/listen', label: 'Listen', Icon: IList },
   { href: '/kalender', label: 'Kalender', Icon: ICal },
-  { href: '/entdecken', label: 'Entdecken', Icon: ICompass, also: ['/suche', '/tipps', '/tv'] },
+  { href: '/tipps', label: 'Entdecken', Icon: ICompass, also: ['/suche', '/entdecken', '/tv'] },
   { href: '/profil', label: 'Profil', Icon: IUser },
 ];
 const isOn = (t: (typeof TABS)[number], path: string) =>
@@ -33,7 +33,7 @@ export default function TabBar() {
   }, [router]);
   useEffect(() => {
     if (!pending) return;
-    // Auch Wechsel, die nur die Adresse hinter „?“ ändern (z. B. Entdecken › NDR zurück zu Trash), beenden das Warten.
+    // Auch Wechsel, die nur die Adresse hinter „?“ ändern (z. B. Entdecken › NDR zurück zu Reality), beenden das Warten.
     const iv = setInterval(() => { if (location.pathname + location.search === pending) setPending(null); }, 120);
     const t = setTimeout(() => setPending(null), 15000);
     return () => { clearInterval(iv); clearTimeout(t); };

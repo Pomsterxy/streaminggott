@@ -65,28 +65,30 @@ export type Settings = {
   spoiler: boolean;
   quickstartDone: boolean;
   /** Ausgeblendete Tipps, z. B. 'tv-123' */ hidden: string[];
-  /** Deutsche Trash-Formate bevorzugen */ trashFocus: boolean;
+  /** Deutsche Trash-Formate bevorzugen (seit dem Umbau auf Serien und Dokus aus, nur auf Wunsch an) */ trashFocus: boolean;
   /** YouTube-Kanäle, denen du folgst */ channels: Channel[];
 };
 export type Channel = { id: string; title: string; thumb: string | null };
 export const DEFAULT_SETTINGS: Settings = {
   services: {},
   prices: {},
-  interests: { g: ['Reality', 'Krimi', 'Doku'], m: ['trashig', 'spannend'], tp: ['Dating-Shows', 'Promi-Shows', 'Reality-Wettkämpfe', 'Doku-Soaps'], no: ['Kochshows'] },
+  interests: { g: ['Drama', 'Krimi', 'Doku'], m: ['spannend', 'anspruchsvoll'], tp: ['Geschichte', 'Natur', 'Wissenschaft', 'True Crime'], no: ['Kochshows'] },
   spoiler: true,
   quickstartDone: false,
   hidden: [],
-  trashFocus: true,
+  trashFocus: false,
   channels: [],
 };
 export async function getSettings(): Promise<Settings> {
   const r = await q<{ data: any }>('SELECT data FROM settings WHERE id = 1');
   const d = r[0]?.data || {};
-  return { ...DEFAULT_SETTINGS, ...d, interests: { ...DEFAULT_SETTINGS.interests, ...(d.interests || {}) } };
+  // Umbau auf Serien und Dokus: Der alte Trash-TV-Fokus (früher an) gilt erst wieder, wenn du ihn danach selbst einschaltest.
+  const trashFocus = d.focusV2 ? d.trashFocus === true : false;
+  return { ...DEFAULT_SETTINGS, ...d, trashFocus, interests: { ...DEFAULT_SETTINGS.interests, ...(d.interests || {}) } };
 }
 export async function patchSettings(patch: Partial<Settings>) {
   const cur = await getSettings();
-  const next = { ...cur, ...patch };
+  const next = { ...cur, ...patch, focusV2: true };
   await q(`INSERT INTO settings (id, data) VALUES (1, $1) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data`, [JSON.stringify(next)]);
   return next;
 }
